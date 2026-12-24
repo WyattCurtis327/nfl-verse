@@ -38,3 +38,9 @@ models:
       +materialized: view
     marts:
       +materialized: view
+
+# Fusion still emits metric nodes when the semantic model is disabled.
+# Keep metrics off unless the parquet those models read is present.
+metrics:
+  nflverse:
+    +enabled: "{{ var('has_pbp', false) and var('has_schedules', false) }}"

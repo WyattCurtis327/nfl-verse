@@ -1,12 +1,48 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 from pathlib import Path
+
+import pytest
 
 from analytics.dbt_run import SEMANTIC_VIEWS, run_dbt
 from common import ROOT
 from tests.test_semantic_views import _pbp, _rosters, _schedules
 from tests.warehouse import build_from_frames
+
+
+def _fusion_dbt() -> Path | None:
+    path = Path.home() / ".local" / "bin" / "dbt.exe"
+    return path if path.exists() else None
+
+
+def test_fusion_does_not_orphan_metrics_when_sources_are_disabled() -> None:
+    dbt = _fusion_dbt()
+    if dbt is None:
+        pytest.skip("dbt Fusion is not installed")
+    result = subprocess.run(
+        [
+            str(dbt),
+            "list",
+            "--project-dir",
+            str(ROOT),
+            "--profiles-dir",
+            str(ROOT),
+            "--target",
+            "host",
+            "--resource-type",
+            "metric",
+        ],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        env={**os.environ, "DBT_PROFILES_DIR": str(ROOT)},
+    )
+    output = f"{result.stdout}\n{result.stderr}"
+    assert "dbt1048" not in output, output
+    assert "DependencyNotFound" not in output, output
 
 
 def _metric_names() -> list[str]:
