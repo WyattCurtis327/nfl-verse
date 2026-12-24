@@ -1,0 +1,13 @@
+nflverse:
+  target: host
+  outputs:
+    host:
+      type: duckdb
+      path: "{{ env_var('NFLVERSE_DUCKDB_PATH', 'data/nflverse.duckdb') }}"
+      schema: main
+      threads: 4
+    container:
+      type: duckdb
+      path: "{{ env_var('SUPERSET_DUCKDB', '/app/superset_home/nflverse.duckdb') }}"
+      schema: main
+      threads: 4

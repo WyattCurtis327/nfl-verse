@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Refresh data — nfl-verse</title>
+  <style>
+    :root {
+      --bg: #101418;
+      --card: #1a2128;
+      --ink: #e8eef4;
+      --muted: #9aa8b5;
+      --accent: #3d8bfd;
+      --ok: #3dd68c;
+      --warn: #e0b34c;
+      --bad: #e85d5d;
+      --line: #2a343e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    main { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { font-size: 1.6rem; margin: 0 0 8px; }
+    p.lead { color: var(--muted); margin: 0 0 24px; }
+    a { color: var(--accent); }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 16px; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+    input {
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 10px;
+      min-width: 96px;
+    }
+    button {
+      border: 0;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status {
+      padding: 12px 14px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin: 16px 0;
+      font-size: 0.95rem;
+    }
+    .status.running { border-color: var(--warn); }
+    .status.succeeded { border-color: var(--ok); }
+    .status.failed { border-color: var(--bad); }
+    pre {
+      background: #0b0e12;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      overflow: auto;
+      min-height: 180px;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+    }
+    .hint { color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Refresh data</h1>
+    <p class="lead">
+      Pull new schedules, rosters, live odds, and nfelo, then rebuild host views.
+      Charts live in <a href="http://127.0.0.1:8088">Apache Superset</a>.
+    </p>
+    <div class="row">
+      <label>Season
+        <input id="season" type="number" min="1999" step="1" />
+      </label>
+      <label>Week (optional)
+        <input id="week" type="number" min="1" max="22" step="1" />
+      </label>
+    </div>
+    <div class="row">
+      <button class="primary" id="btn-update" data-action="update">Refresh data</button>
+      <button id="btn-predict" data-action="predict">Predict</button>
+      <button id="btn-grade" data-action="grade">Grade</button>
+      <button id="btn-rebuild" data-action="rebuild">Rebuild views</button>
+    </div>
+    <div id="status" class="status">Loading status…</div>
+    <p class="hint">One job at a time. Predict uses week when set. Grade needs season.</p>
+    <pre id="log"></pre>
+  </main>
+  <script>
+    const statusEl = document.getElementById("status");
+    const logEl = document.getElementById("log");
+    const seasonEl = document.getElementById("season");
+    const weekEl = document.getElementById("week");
+    const buttons = [...document.querySelectorAll("button[data-action]")];
+
+    function setBusy(busy) {
+      buttons.forEach((b) => { b.disabled = busy; });
+    }
+
+    async function loadMeta() {
+      try {
+        const res = await fetch("/api/meta");
+        if (!res.ok) return;
+        const body = await res.json();
+        if (!seasonEl.value) seasonEl.value = body.board_season || body.stats_season || "";
+        if (!weekEl.value && body.board_week) weekEl.value = body.board_week;
+      } catch (err) { /* warehouse may be locked */ }
+    }
+
+    function renderJob(job) {
+      const action = job.action || "idle";
+      const label = action === "update" ? "Refresh data" : (action || "idle");
+      statusEl.className = "status " + (job.status || "idle");
+      statusEl.textContent = (job.status || "idle") + " — " + label;
+      logEl.textContent = job.log_tail || "";
+      setBusy(job.status === "running");
+    }
+
+    async function poll() {
+      const res = await fetch("/api/jobs/current");
+      if (res.ok) renderJob(await res.json());
+    }
+
+    async function start(action) {
+      const season = seasonEl.value ? Number(seasonEl.value) : null;
+      const week = weekEl.value ? Number(weekEl.value) : null;
+      setBusy(true);
+      const res = await fetch("/api/jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, season, week }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        statusEl.className = "status failed";
+        statusEl.textContent = body.detail || ("HTTP " + res.status);
+        setBusy(false);
+        return;
+      }
+      renderJob(body);
+    }
+
+    buttons.forEach((b) => b.addEventListener("click", () => start(b.dataset.action)));
+    loadMeta();
+    poll();
+    setInterval(poll, 1500);
+  </script>
+</body>
+</html>

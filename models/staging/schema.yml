@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: pbp
+    description: Play-by-play, 1999-present. A scrimmage play is a pass or a run.
+  - name: schedules
+    description: Games, scores, and venues from nflverse.
+  - name: rosters
+    description: Season roster snapshots, not snap-by-snap depth charts.
+  - name: closing_lines
+    description: Historical nflverse spread, total, and moneyline. home_spread is the home spread.
+  - name: live_odds
+    description: Current lines, one row per game and book.
+  - name: live_lines
+    description: Long-format spreads, totals, and moneylines.
+  - name: nfelo_ratings
+    description: nfelo team power ratings.
+  - name: nfelo_games
+    description: nfelo per-game lines.
+  - name: game_predictions
+    description: Live pick rows from predict.py. Walk-forward output is a separate parquet file.
+  - name: prediction_grades
+    description: ATS and total grades from grade.py.

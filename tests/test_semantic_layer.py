@@ -1,0 +1,126 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from analytics.dbt_run import SEMANTIC_VIEWS, run_dbt
+from common import ROOT
+from tests.test_semantic_views import _pbp, _rosters, _schedules
+from tests.warehouse import build_from_frames
+
+
+def _metric_names() -> list[str]:
+    manifest = ROOT / "target" / "semantic_manifest.json"
+    payload = json.loads(manifest.read_text(encoding="utf-8"))
+    metrics = payload.get("metrics") or []
+    if not metrics and isinstance(payload.get("semantic_manifest"), dict):
+        metrics = payload["semantic_manifest"].get("metrics") or []
+    names: list[str] = []
+    for metric in metrics:
+        if isinstance(metric, dict) and metric.get("name"):
+            names.append(metric["name"])
+    return names
+
+
+def test_metricflow_defines_team_and_player_metrics(tmp_path: Path) -> None:
+    run_dbt(
+        tmp_path / "warehouse.duckdb",
+        tmp_path,
+        command="parse",
+        extra_vars={"has_pbp": True, "has_schedules": True},
+    )
+    names = _metric_names()
+    assert SEMANTIC_VIEWS == (
+        "team_game",
+        "player_offense_stats",
+        "player_defense_stats",
+    )
+    for metric in (
+        "off_epa_per_play",
+        "def_epa_per_play",
+        "net_epa",
+        "points_for",
+        "point_diff",
+        "epa_per_dropback",
+        "tackles",
+        "assisted_tackles",
+        "player_sacks",
+    ):
+        assert metric in names, metric
+
+
+def test_team_game_rates_are_sums_not_averages(tmp_path: Path) -> None:
+    con = build_from_frames(
+        tmp_path,
+        pbp=_pbp(),
+        schedules=_schedules(),
+        rosters=_rosters(),
+    )
+    try:
+        off = con.execute(
+            """
+            SELECT SUM(epa) / SUM(epa_plays)
+            FROM team_offense
+            WHERE team = 'SEA' AND game_type = 'REG'
+            """
+        ).fetchone()[0]
+        assert abs(off - 0.25) < 1e-9
+        season = con.execute(
+            """
+            SELECT off_epa_per_play, def_epa_per_play, net_epa
+            FROM team_season
+            WHERE team = 'SEA'
+            """
+        ).fetchone()
+        assert abs(season[0] - 0.25) < 1e-9
+        assert abs(season[2] - (season[0] - season[1])) < 1e-9
+    finally:
+        con.close()
+
+
+def test_player_rates_and_tackles_exclude_assists(tmp_path: Path) -> None:
+    con = build_from_frames(
+        tmp_path,
+        pbp=_pbp(),
+        schedules=_schedules(),
+        rosters=_rosters(),
+    )
+    try:
+        passing = con.execute(
+            """
+            SELECT
+                COALESCE(full_name, player_name) AS player,
+                SUM(dropbacks) AS dropbacks,
+                SUM(passing_epa) / NULLIF(SUM(dropbacks), 0) AS epa_per_dropback
+            FROM player_offense
+            WHERE player_id = '00-QB' AND game_type = 'REG'
+            GROUP BY 1
+            """
+        ).df().iloc[0]
+        assert passing["player"] == "Patrick Test"
+        assert passing["dropbacks"] == 1
+        assert abs(passing["epa_per_dropback"] - 0.5) < 1e-9
+        defense = con.execute(
+            """
+            SELECT SUM(tackles) AS tackles,
+                   SUM(assisted_tackles) AS assisted_tackles,
+                   SUM(sacks) AS sacks
+            FROM player_defense
+            WHERE player_id = '00-D1'
+            """
+        ).df().iloc[0]
+        assert defense["tackles"] == 2
+        assert defense["assisted_tackles"] == 0
+        assert defense["sacks"] == 0.5
+    finally:
+        con.close()
+
+
+def test_missing_sources_leave_team_score_absent(tmp_path: Path) -> None:
+    con = build_from_frames(tmp_path)
+    try:
+        assert con.execute(
+            "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'team_score'"
+        ).fetchone()[0] == 0
+    finally:
+        con.close()

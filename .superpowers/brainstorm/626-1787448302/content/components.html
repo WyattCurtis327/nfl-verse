@@ -1,0 +1,54 @@
+<h2>Components — four pages + a persistent pipeline bar</h2>
+<p class="subtitle">Global season/week in the header. Pipeline jobs live in a status bar, not a fifth page.</p>
+
+<div class="mockup">
+  <div class="mockup-header">App chrome</div>
+  <div class="mockup-body" style="padding:0;">
+    <div style="background:#1a1a1a;color:#eee;padding:10px 14px;display:flex;gap:16px;align-items:center;font-size:13px;">
+      <strong>nfl-verse</strong>
+      <span style="opacity:0.85;">Explore</span>
+      <span>Board</span>
+      <span>Recommendations</span>
+      <span>SQL</span>
+      <span style="margin-left:auto;">Season 2025 · Week 1 · DK</span>
+    </div>
+    <div style="background:#2d2d2d;color:#ccc;padding:8px 14px;font-size:12px;display:flex;gap:8px;align-items:center;">
+      <span class="mock-button" style="padding:4px 8px;">Update</span>
+      <span class="mock-button" style="padding:4px 8px;">Predict</span>
+      <span class="mock-button" style="padding:4px 8px;">Grade</span>
+      <span class="mock-button" style="padding:4px 8px;">Rebuild views</span>
+      <span style="margin-left:auto;opacity:0.7;">idle · last run —</span>
+    </div>
+    <div style="display:flex;min-height:280px;">
+      <div style="width:180px;border-right:1px solid #ddd;padding:12px;font-size:13px;">
+        <div class="label">Explore sections</div>
+        <p>Points<br/>Offense EPA<br/>Defense EPA<br/>Net unit</p>
+      </div>
+      <div style="flex:1;padding:12px;">
+        <div class="placeholder" style="height:90px;margin-bottom:10px;">Chart: point differential / net EPA</div>
+        <div class="placeholder" style="height:110px;">Sortable team table (notebook columns)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-body">
+      <h3>Board</h3>
+      <p>This week’s DraftKings lines. Latest picks per model (ensemble first). ATS / O-U from <code>prediction_grades</code>.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <h3>Recommendations</h3>
+      <p><strong>Plays</strong> — spread/total confidence ≥ threshold, plus how many models agree.<br/><strong>Flags</strong> — offense/defense/net extremes vs this week’s opponent.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <h3>SQL</h3>
+      <p>SELECT-only editor. Result table. Chips for the saved <code>analytics/</code> queries. No writes.</p>
+    </div>
+  </div>
+</div>

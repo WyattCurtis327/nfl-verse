@@ -1,0 +1,95 @@
+# Local Apache Superset on the nfl-verse parquet warehouse.
+# Requires Docker Desktop. Bind is 127.0.0.1 only.
+#
+#   copy .env.example .env
+#   docker compose up --build
+#   http://127.0.0.1:8088
+#
+# Refresh data stays on the host: python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+name: nflverse-superset
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: superset
+      POSTGRES_USER: superset
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-superset}
+    volumes:
+      - superset_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U superset"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  superset-init:
+    build:
+      context: ..
+      dockerfile: superset/Dockerfile
+    environment:
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:-nflverse-local-dev-change-me}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@localhost}
+      SUPERSET_CONFIG_PATH: /app/pythonpath/superset_config.py
+      SQLALCHEMY_DATABASE_URI: postgresql+psycopg2://superset:${POSTGRES_PASSWORD:-superset}@db:5432/superset
+      REDIS_URL: redis://redis:6379/0
+      WAREHOUSE_DIR: /warehouse
+      SUPERSET_DUCKDB: /app/superset_home/nflverse.duckdb
+    volumes:
+      - ../data:/warehouse:ro
+      - superset_home:/app/superset_home
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["/bin/bash", "/app/docker-init.sh"]
+    restart: "no"
+
+  superset:
+    build:
+      context: ..
+      dockerfile: superset/Dockerfile
+    environment:
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:-nflverse-local-dev-change-me}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@localhost}
+      SUPERSET_CONFIG_PATH: /app/pythonpath/superset_config.py
+      SQLALCHEMY_DATABASE_URI: postgresql+psycopg2://superset:${POSTGRES_PASSWORD:-superset}@db:5432/superset
+      REDIS_URL: redis://redis:6379/0
+      WAREHOUSE_DIR: /warehouse
+      SUPERSET_DUCKDB: /app/superset_home/nflverse.duckdb
+    ports:
+      - "127.0.0.1:8088:8088"
+    volumes:
+      - ../data:/warehouse:ro
+      - superset_home:/app/superset_home
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      superset-init:
+        condition: service_completed_successfully
+    command: ["/usr/bin/run-server.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:8088/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+
+volumes:
+  superset_db:
+  superset_home:
