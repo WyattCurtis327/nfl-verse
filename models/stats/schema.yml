@@ -299,18 +299,26 @@ models:
           expr: week
     metrics:
       - name: scored_games
+        config:
+          enabled: "{{ var('has_schedules', false) }}"
         type: simple
         agg: count
         expr: 1
       - name: points_for
+        config:
+          enabled: "{{ var('has_schedules', false) }}"
         type: simple
         agg: sum
         expr: points_for
       - name: points_against
+        config:
+          enabled: "{{ var('has_schedules', false) }}"
         type: simple
         agg: sum
         expr: points_against
       - name: point_diff
+        config:
+          enabled: "{{ var('has_schedules', false) }}"
         type: derived
         label: Point differential
         expr: points_for - points_against
@@ -318,11 +326,15 @@ models:
           - name: points_for
           - name: points_against
       - name: ppg
+        config:
+          enabled: "{{ var('has_schedules', false) }}"
         type: ratio
         label: Points per game
         numerator: points_for
         denominator: scored_games
       - name: papg
+        config:
+          enabled: "{{ var('has_schedules', false) }}"
         type: ratio
         label: Points against per game
         numerator: points_against
