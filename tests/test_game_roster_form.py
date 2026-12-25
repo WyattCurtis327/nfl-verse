@@ -193,6 +193,27 @@ def test_week_3_uses_season_roster_and_two_prior_appearances(tmp_path):
         con.close()
 
 
+def test_roster_form_fact_is_materialized_table(tmp_path):
+    con = build_from_frames(
+        tmp_path,
+        pbp=_pbp(),
+        schedules=_schedules(),
+        rosters=_rosters(),
+    )
+    try:
+        row = con.execute(
+            """
+            SELECT table_type
+            FROM information_schema.tables
+            WHERE table_schema = 'gold' AND table_name = 'fact_game_roster_form'
+            """
+        ).fetchone()
+        assert row is not None
+        assert row[0] == "BASE TABLE"
+    finally:
+        con.close()
+
+
 def test_semantic_roster_form_exposes_rate_inputs(tmp_path):
     con = build_from_frames(
         tmp_path,

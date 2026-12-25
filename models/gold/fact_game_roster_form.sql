@@ -1,4 +1,7 @@
-{{ config(enabled=var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false)) }}
+{{ config(
+    enabled=var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false),
+    materialized='table'
+) }}
 
 with games as (
     select
