@@ -68,3 +68,8 @@ models:
   - name: sem_unit_flag
     description: Team/unit matchup flags.
     columns: *meta_columns
+  - name: sem_game_roster_form
+    description: >
+      Season roster players for a selected game, with each player's previous
+      12 appearances before kickoff. Filter is_inactive to hide INA.
+    columns: *meta_columns

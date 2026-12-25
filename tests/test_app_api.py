@@ -40,6 +40,27 @@ def test_refresh_page(client):
     assert "Refresh data" in res.text
     assert "Predict" in res.text
     assert "/api/jobs" in res.text
+    assert 'data-source="pbp"' in res.text
+    assert 'data-source="schedules"' in res.text
+    assert 'data-source="rosters"' in res.text
+    assert 'data-source="odds"' in res.text
+    assert 'data-source="nfelo"' in res.text
+
+
+def test_jobs_accept_source(client, monkeypatch):
+    seen = {}
+
+    def fake_start(action, season=None, week=None, source=None):
+        seen["action"] = action
+        seen["source"] = source
+        from app.jobs import JobState
+
+        return JobState(status="running", action=action)
+
+    monkeypatch.setattr("app.main.start_job", fake_start)
+    res = client.post("/api/jobs", json={"action": "update", "source": "rosters"})
+    assert res.status_code == 200
+    assert seen == {"action": "update", "source": "rosters"}
 
 
 def test_meta_ok(client):

@@ -72,6 +72,24 @@ def test_predict_argv_includes_week_when_set():
     assert cmd[-2:] == ["--week", "1"]
 
 
+def test_update_argv_without_source_refreshes_every_source():
+    cmd = _argv("update", None, None)
+    assert cmd[-2:] == ["-m", "weekly.update"]
+    assert "--odds" not in cmd
+
+
+def test_update_argv_limits_to_one_source():
+    cmd = _argv("update", None, None, source="odds")
+    assert cmd[-1] == "--odds"
+    cmd = _argv("update", None, None, source="pbp")
+    assert cmd[-1] == "--pbp"
+
+
+def test_update_argv_rejects_unknown_source():
+    with pytest.raises(ValueError, match="unknown source"):
+        _argv("update", None, None, source="weather")
+
+
 def test_success_clears_cache(monkeypatch):
     cache = QueryCache()
     cache.set(("points", 2025, None), "cached")

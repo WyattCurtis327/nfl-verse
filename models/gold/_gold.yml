@@ -1143,6 +1143,149 @@ models:
         tests:
           - not_null
 
+  - name: fact_game_roster_form
+    description: >
+      One row per game, season-roster team, and player. Counting stats are the
+      player's previous 12 appearances before kickoff. is_inactive is true only
+      when roster status is INA.
+    semantic_model:
+      enabled: "{{ var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false) }}"
+    agg_time_dimension: metric_date
+    columns:
+      - name: game_id
+        entity: {type: foreign, name: game}
+      - name: player_id
+        entity: {type: foreign, name: gsis_player}
+      - name: metric_date
+        granularity: day
+        dimension: {type: time}
+      - name: season
+        dimension: {type: categorical}
+      - name: roster_team_key
+        dimension: {type: categorical}
+      - name: position
+        dimension: {type: categorical}
+      - name: is_inactive
+        dimension: {type: categorical}
+      - name: prior_games
+      - name: meta_source_system_code
+      - name: meta_source_table
+      - name: meta_load_ts
+        tests:
+          - not_null
+    derived_semantics:
+      entities:
+        - name: game_roster_form
+          type: primary
+          expr: game_id || '_' || roster_team_key || '_' || player_id
+      dimensions:
+        - name: game_week
+          type: categorical
+          expr: week
+    metrics:
+      - name: roster_form_games
+        config:
+          enabled: "{{ var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false) }}"
+        type: simple
+        agg: sum
+        expr: prior_games
+      - name: roster_form_completions
+        config:
+          enabled: "{{ var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false) }}"
+        type: simple
+        agg: sum
+        expr: completions
+      - name: roster_form_attempts
+        config:
+          enabled: "{{ var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false) }}"
+        type: simple
+        agg: sum
+        expr: attempts
+      - name: roster_form_completion_pct
+        config:
+          enabled: "{{ var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false) }}"
+        type: ratio
+        numerator: roster_form_completions
+        denominator: roster_form_attempts
+      - name: roster_form_passing_epa
+        config:
+          enabled: "{{ var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false) }}"
+        type: simple
+        agg: sum
+        expr: passing_epa
+      - name: roster_form_dropbacks
+        config:
+          enabled: "{{ var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false) }}"
+        type: simple
+        agg: sum
+        expr: dropbacks
+      - name: roster_form_epa_per_dropback
+        config:
+          enabled: "{{ var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false) }}"
+        type: ratio
+        numerator: roster_form_passing_epa
+        denominator: roster_form_dropbacks
+      - name: roster_form_rushing_yards
+        config:
+          enabled: "{{ var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false) }}"
+        type: simple
+        agg: sum
+        expr: rushing_yards
+      - name: roster_form_carries
+        config:
+          enabled: "{{ var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false) }}"
+        type: simple
+        agg: sum
+        expr: carries
+      - name: roster_form_yards_per_carry
+        config:
+          enabled: "{{ var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false) }}"
+        type: ratio
+        numerator: roster_form_rushing_yards
+        denominator: roster_form_carries
+      - name: roster_form_rushing_epa
+        config:
+          enabled: "{{ var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false) }}"
+        type: simple
+        agg: sum
+        expr: rushing_epa
+      - name: roster_form_epa_per_carry
+        config:
+          enabled: "{{ var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false) }}"
+        type: ratio
+        numerator: roster_form_rushing_epa
+        denominator: roster_form_carries
+      - name: roster_form_receiving_yards
+        config:
+          enabled: "{{ var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false) }}"
+        type: simple
+        agg: sum
+        expr: receiving_yards
+      - name: roster_form_targets
+        config:
+          enabled: "{{ var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false) }}"
+        type: simple
+        agg: sum
+        expr: targets
+      - name: roster_form_yards_per_target
+        config:
+          enabled: "{{ var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false) }}"
+        type: ratio
+        numerator: roster_form_receiving_yards
+        denominator: roster_form_targets
+      - name: roster_form_receiving_epa
+        config:
+          enabled: "{{ var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false) }}"
+        type: simple
+        agg: sum
+        expr: receiving_epa
+      - name: roster_form_epa_per_target
+        config:
+          enabled: "{{ var('has_pbp', false) and var('has_schedules', false) and var('has_rosters', false) }}"
+        type: ratio
+        numerator: roster_form_receiving_epa
+        denominator: roster_form_targets
+
 unit_tests:
   - name: team_season_weights_plays_not_games
     model: fact_team_season

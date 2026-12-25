@@ -31,9 +31,7 @@ def post(body):
         return exc.code, None, exc.read().decode()[:240]
 
 
-charts = get("http://127.0.0.1:8088/api/v1/dashboard/nfl-teams/charts")["result"]
-dataset = get("http://127.0.0.1:8088/api/v1/dataset/5")["result"]
-print("sem_team_week", [column["column_name"] for column in dataset["columns"]])
+charts = get("http://127.0.0.1:8088/api/v1/dashboard/game-roster-form/charts")["result"]
 for chart in charts:
     full = get(f"http://127.0.0.1:8088/api/v1/chart/{chart['id']}")["result"]
     params = json.loads(full["params"])
@@ -52,7 +50,7 @@ for chart in charts:
             "force": True,
             "queries": [
                 {
-                    "filters": [{"col": "season", "op": "IN", "val": [2026]}],
+                    "filters": [{"col": "is_inactive", "op": "IN", "val": [False]}],
                     "extras": {"having": "", "where": ""},
                     "columns": columns,
                     "series_columns": groupby,

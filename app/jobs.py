@@ -20,6 +20,14 @@ ACTIONS = {
     "rebuild": "weekly.setup_duckdb",
 }
 
+UPDATE_SOURCES = {
+    "pbp": "--pbp",
+    "schedules": "--schedules",
+    "rosters": "--rosters",
+    "odds": "--odds",
+    "nfelo": "--nfelo",
+}
+
 
 class JobBusyError(RuntimeError):
     pass
@@ -63,10 +71,20 @@ def _persist(state: JobState) -> None:
     STATUS_PATH.write_text(json.dumps(asdict(state), indent=2), encoding="utf-8")
 
 
-def _argv(action: str, season: int | None, week: int | None) -> list[str]:
+def _argv(
+    action: str,
+    season: int | None,
+    week: int | None,
+    source: str | None = None,
+) -> list[str]:
     if action not in ACTIONS:
         raise ValueError(f"unknown action {action}")
     cmd = [sys.executable, "-m", ACTIONS[action]]
+    if action == "update" and source:
+        flag = UPDATE_SOURCES.get(source)
+        if flag is None:
+            raise ValueError(f"unknown source {source}")
+        cmd.append(flag)
     if action == "predict" and week is not None:
         cmd.extend(["--week", str(week)])
     if action == "grade":
@@ -83,10 +101,11 @@ def start(
     *,
     season: int | None = None,
     week: int | None = None,
+    source: str | None = None,
     on_success: Callable[[], None] | None = None,
 ) -> JobState:
     global _thread
-    argv = _argv(action, season, week)
+    argv = _argv(action, season, week, source=source)
     with _lock:
         if _state.status == "running":
             raise JobBusyError("pipeline already running")

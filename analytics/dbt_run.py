@@ -33,6 +33,7 @@ GOLD_TABLES: tuple[str, ...] = (
     "fact_nfelo_game",
     "fact_pick",
     "fact_unit_flag",
+    "fact_game_roster_form",
 )
 
 SEMANTIC_VIEWS: tuple[str, ...] = (
@@ -55,6 +56,7 @@ SEMANTIC_VIEWS: tuple[str, ...] = (
     "sem_nfelo_game",
     "sem_pick",
     "sem_unit_flag",
+    "sem_game_roster_form",
 )
 
 SUDM_SCHEMAS: tuple[str, ...] = ("semantic", "gold", "silver_udm", "silver_src", "main")

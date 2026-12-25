@@ -184,18 +184,14 @@ Optional: copy `superset/.env.example` to `superset/.env` and set `ADMIN_PASSWOR
 
 Stop the stack: `docker compose -f superset/docker-compose.yml down`
 
-Refresh data is also at http://127.0.0.1:8000 (the launch script starts it). Buttons: Refresh data (`python -m weekly.update`), Predict, Grade, Rebuild views. One job at a time. Past-season PBP parquet already on disk is skipped.
+Refresh data is also at http://127.0.0.1:8000 (the launch script starts it). The Game roster form dashboard has an **Admin** tab that embeds that page. Buttons refresh all sources or one source (play-by-play, schedules, rosters, odds, nfelo), plus Predict, Grade, and Rebuild views. One job at a time. Past-season PBP parquet already on disk is skipped.
 
-Each seeded dashboard also links here. After a successful job, views in the Superset container are rebuilt when Docker Compose is up.
+After a successful job, views in the Superset container are rebuilt when Docker Compose is up.
 
 | Dashboard | What it is |
 | --- | --- |
-| NFL team dashboard | Regular-season scoring margin, offensive and defensive EPA, pass versus rush, weekly net EPA, season stat line. Open `/superset/dashboard/nfl-teams/` |
-| Explore | Stats-season points / EPA / net |
-| Efficiency | Net EPA by team |
-| Player stats | Player totals grouped by team at game time, and by current roster team. Open `/superset/dashboard/player-stats/` |
-| Board | Live lines, latest picks, ATS / O-U grades |
-| Recommendations | Plays (ensemble confidence ≥ 0.55) and team/unit flags |
+| Game roster form | Select a game, see both clubs' season rosters, and read each player's previous 12 appearances. Inactive `INA` players are flagged and hidden by default. Open `/superset/dashboard/game-roster-form/` |
+| Admin | Dashboard tab that refreshes landing sources and rebuilds views. Same controls as http://127.0.0.1:8000 |
 | SQL Lab | Ad-hoc SELECT on the semantic views (`sem_*`) |
 
 ## Commands
@@ -261,10 +257,13 @@ Connect with `duckdb.connect(r"data/warehouse/nflverse.duckdb")` then `SET searc
 | `fact_team_season` / `fact_team_week` | Regular-season rollups | `weekly.setup_duckdb` |
 | `fact_pick` | Ensemble plays at or above the confidence threshold | `weekly.setup_duckdb` |
 | `fact_unit_flag` | Team offense / defense / net notes versus this week's opponent | `weekly.setup_duckdb` |
+| `fact_game_roster_form` | Season-roster players for a game, with each player's previous 12 appearances before kickoff | `weekly.setup_duckdb` |
 
 `spread_line` / `home_spread` is the **home** spread. Negative means the home team is favored.
 
 `sem_player_game` carries `game_team` (team at kickoff) and `current_team` (latest roster). Group by either.
+
+`sem_game_roster_form` is the dashboard dataset. Every game in a season uses that season's roster file. `is_inactive` is true only when roster status is `INA`.
 
 `fact_team_game` is one game each. A rate on the table is that game only. For a season, add the counting columns back up and filter `game_type = 'REG'` when you want the regular season:
 

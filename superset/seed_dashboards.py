@@ -14,6 +14,7 @@ WAREHOUSE_URI = "duckdb:////app/superset_home/nflverse.duckdb"
 REFRESH_NOTE = "Refresh warehouse: http://127.0.0.1:8000"
 SEMANTIC_SCHEMA = "semantic"
 DATASETS = (
+    "sem_game_roster_form",
     "sem_team_game",
     "sem_team_game_net",
     "sem_team_week",
@@ -29,17 +30,18 @@ DATASETS = (
     "sem_unit_flag",
 )
 
-NFL_DASHBOARD_NOTE = """Regular season. Use the Season filter for one year.
+OFFENSE_POSITIONS = (
+    "QB", "RB", "FB", "WR", "TE", "OL", "T", "G", "C", "OT", "OG", "K", "P", "LS"
+)
 
-Scoring margin is points scored minus points allowed.
-Offensive EPA is expected points added per pass or run. Higher is better.
-Defensive EPA is expected points added by the opposing offense. Lower is better.
-Pass versus rush splits that offensive EPA.
-The heatmap and the trend are weekly net EPA (offense minus defense).
-The table is the season line: record, points, and those rates.
-Rates are play-weighted dataset metrics, not an average of each game's rate.
-
-Refresh warehouse: http://127.0.0.1:8000"""
+OLD_DASHBOARD_SLUGS = (
+    "explore",
+    "efficiency",
+    "board",
+    "recommendations",
+    "nfl-teams",
+    "player-stats",
+)
 
 
 def _get_or_create_database(db, Database):
@@ -171,7 +173,104 @@ def dashboard_position(charts: list[tuple[int, str]]) -> str:
     return dashboard_rows(rows)
 
 
-def season_filter(dataset_ids: list[int], season: int | None = None) -> dict:
+def dashboard_tabs(tabs: list[dict]) -> str:
+    """Superset v2 layout with one tab per section. Chart rows stay inside their tab."""
+    tab_ids = [f"TAB-{tab['id']}" for tab in tabs]
+    layout: dict = {
+        "DASHBOARD_VERSION_KEY": "v2",
+        "ROOT_ID": {"type": "ROOT", "id": "ROOT_ID", "children": ["TABS-1"]},
+        "TABS-1": {
+            "type": "TABS",
+            "id": "TABS-1",
+            "children": tab_ids,
+            "parents": ["ROOT_ID"],
+            "meta": {},
+        },
+        "GRID_ID": {
+            "type": "GRID",
+            "id": "GRID_ID",
+            "children": [],
+            "parents": ["ROOT_ID"],
+        },
+        "HEADER_ID": {"id": "HEADER_ID", "type": "HEADER", "meta": {"text": ""}},
+    }
+    row_index = 1
+    for tab in tabs:
+        tab_id = f"TAB-{tab['id']}"
+        children: list[str] = []
+        if tab.get("markdown") or tab.get("iframe"):
+            markdown_id = f"MARKDOWN-{tab['id']}"
+            row_id = f"ROW-{tab['id']}"
+            code = tab.get("markdown") or ""
+            iframe = tab.get("iframe")
+            if iframe:
+                code = (
+                    f"{code}\n\n"
+                    f"[Open admin refresh]({iframe})\n\n"
+                    "Use the buttons below to refresh play-by-play, schedules, "
+                    "rosters, odds, or nfelo, then rebuild views.\n\n"
+                    f'<iframe title="{tab["title"]}" src="{iframe}" '
+                    'style="width:100%;height:720px;border:0;"></iframe>'
+                )
+            layout[row_id] = {
+                "type": "ROW",
+                "id": row_id,
+                "children": [markdown_id],
+                "parents": ["ROOT_ID", "TABS-1", tab_id],
+                "meta": {"background": "BACKGROUND_TRANSPARENT"},
+            }
+            layout[markdown_id] = {
+                "type": "MARKDOWN",
+                "id": markdown_id,
+                "children": [],
+                "parents": ["ROOT_ID", "TABS-1", tab_id, row_id],
+                "meta": {"width": 12, "height": 86, "code": code.strip()},
+            }
+            children.append(row_id)
+        rows = tab.get("rows") or []
+        heights = tab.get("heights")
+        for local_index, row in enumerate(rows):
+            row_id = f"ROW-{row_index}"
+            height = 50 if not heights else heights[local_index]
+            chart_keys = [f"CHART-{chart_id}" for chart_id, _name, _width in row]
+            layout[row_id] = {
+                "type": "ROW",
+                "id": row_id,
+                "children": chart_keys,
+                "parents": ["ROOT_ID", "TABS-1", tab_id],
+                "meta": {"background": "BACKGROUND_TRANSPARENT"},
+            }
+            for chart_id, name, width in row:
+                chart_key = f"CHART-{chart_id}"
+                layout[chart_key] = {
+                    "type": "CHART",
+                    "id": chart_key,
+                    "children": [],
+                    "parents": ["ROOT_ID", "TABS-1", tab_id, row_id],
+                    "meta": {
+                        "width": width,
+                        "height": height,
+                        "chartId": chart_id,
+                        "sliceName": name,
+                    },
+                }
+            children.append(row_id)
+            row_index += 1
+        layout[tab_id] = {
+            "type": "TAB",
+            "id": tab_id,
+            "children": children,
+            "parents": ["ROOT_ID", "TABS-1"],
+            "meta": {"text": tab["title"]},
+        }
+    return json.dumps(layout)
+
+
+def season_filter(
+    dataset_ids: list[int],
+    season: int | None = None,
+    scope_root: str = "ROOT_ID",
+) -> dict:
     mask: dict = {"extraFormData": {}, "filterState": {}, "ownState": {}}
     if season is not None:
         mask = {
@@ -188,7 +287,7 @@ def season_filter(dataset_ids: list[int], season: int | None = None) -> dict:
         ],
         "defaultDataMask": mask,
         "cascadeParentIds": [],
-        "scope": {"rootPath": ["ROOT_ID"], "excluded": []},
+        "scope": {"rootPath": [scope_root], "excluded": []},
         "controlValues": {
             "enableEmptyFilter": False,
             "defaultToFirstItem": False,
@@ -198,6 +297,101 @@ def season_filter(dataset_ids: list[int], season: int | None = None) -> dict:
         },
         "type": "NATIVE_FILTER",
         "description": "Regular-season year",
+    }
+
+
+def inactive_filter(dataset_ids: list[int], scope_root: str = "ROOT_ID") -> dict:
+    return {
+        "id": "NATIVE_FILTER-inactive",
+        "name": "Inactive",
+        "filterType": "filter_select",
+        "targets": [
+            {"datasetId": dataset_id, "column": {"name": "is_inactive"}}
+            for dataset_id in dataset_ids
+        ],
+        "defaultDataMask": {
+            "extraFormData": {"filters": [{"col": "is_inactive", "op": "IN", "val": [False]}]},
+            "filterState": {"value": [False]},
+            "ownState": {},
+        },
+        "cascadeParentIds": [],
+        "scope": {"rootPath": [scope_root], "excluded": []},
+        "controlValues": {
+            "enableEmptyFilter": True,
+            "defaultToFirstItem": False,
+            "multiSelect": False,
+            "searchAllOptions": True,
+            "inverseSelection": False,
+        },
+        "type": "NATIVE_FILTER",
+        "description": "Hide season-roster INA players",
+    }
+
+
+def week_filter(dataset_ids: list[int], scope_root: str = "ROOT_ID") -> dict:
+    return {
+        "id": "NATIVE_FILTER-week",
+        "name": "Week",
+        "filterType": "filter_select",
+        "targets": [
+            {"datasetId": dataset_id, "column": {"name": "week"}} for dataset_id in dataset_ids
+        ],
+        "defaultDataMask": {"extraFormData": {}, "filterState": {}, "ownState": {}},
+        "cascadeParentIds": ["NATIVE_FILTER-season"],
+        "scope": {"rootPath": [scope_root], "excluded": []},
+        "controlValues": {
+            "enableEmptyFilter": True,
+            "defaultToFirstItem": False,
+            "multiSelect": False,
+            "searchAllOptions": True,
+            "inverseSelection": False,
+        },
+        "type": "NATIVE_FILTER",
+        "description": "Season week",
+    }
+
+
+def game_filter(dataset_ids: list[int], scope_root: str = "ROOT_ID") -> dict:
+    return {
+        "id": "NATIVE_FILTER-game",
+        "name": "Game",
+        "filterType": "filter_select",
+        "targets": [
+            {"datasetId": dataset_id, "column": {"name": "game_label"}}
+            for dataset_id in dataset_ids
+        ],
+        "defaultDataMask": {"extraFormData": {}, "filterState": {}, "ownState": {}},
+        "cascadeParentIds": ["NATIVE_FILTER-season", "NATIVE_FILTER-week"],
+        "scope": {"rootPath": [scope_root], "excluded": []},
+        "controlValues": {
+            "enableEmptyFilter": True,
+            "defaultToFirstItem": False,
+            "multiSelect": False,
+            "searchAllOptions": True,
+            "inverseSelection": False,
+        },
+        "type": "NATIVE_FILTER",
+        "description": "Away at home",
+    }
+
+
+def position_filter(offense: bool) -> dict:
+    return {
+        "expressionType": "SIMPLE",
+        "subject": "position",
+        "operator": "IN" if offense else "NOT IN",
+        "comparator": list(OFFENSE_POSITIONS),
+        "clause": "WHERE",
+    }
+
+
+def team_side_filter(home: bool) -> dict:
+    return {
+        "expressionType": "SQL",
+        "sqlExpression": (
+            "roster_team_key = home_team" if home else "roster_team_key = away_team"
+        ),
+        "clause": "WHERE",
     }
 
 
@@ -316,7 +510,7 @@ def _latest_season() -> int | None:
     con = duckdb.connect(path, read_only=True)
     try:
         con.execute("SET search_path = 'semantic,gold,silver_udm,silver_src,main'")
-        row = con.execute("SELECT MAX(season) FROM sem_team_season").fetchone()
+        row = con.execute("SELECT MAX(season) FROM sem_game_roster_form").fetchone()
     except Exception:  # noqa: BLE001
         return None
     finally:
@@ -351,392 +545,101 @@ def seed() -> None:
                 _sync_dataset_metrics(db, SqlMetric, table, DATASET_METRICS.get(name, ()))
         owner = security_manager.find_user(username=os.environ.get("ADMIN_USERNAME", "admin"))
 
-        points = tables["sem_team_game"]
-        offense = points
-        defense = points
-        net = tables.get("sem_team_game_net") or points
-        weekly = tables.get("sem_team_week") or net
-        players = tables.get("sem_player_game") or points
-        odds = tables.get("sem_game_line") or points
-        picks = tables.get("sem_game_prediction") or points
-        grades = tables.get("sem_prediction_grade") or points
-        plays = tables.get("sem_pick") or points
-        flags = tables.get("sem_unit_flag") or points
-
-        metric_sum = saved_metric("point_diff")
-        metric_off = saved_metric("off_epa_per_play")
-        metric_def = saved_metric("def_epa_per_play")
-        metric_net = saved_metric("net_epa")
-        week_net = saved_metric("week_net_epa")
-
-        c_points = _get_or_create_slice(
-            db,
-            Slice,
-            points,
-            "Team point differential",
-            "echarts_timeseries_bar",
-            {
-                "x_axis": "team",
-                "metrics": [metric_sum],
-                "orientation": "horizontal",
-                "adhoc_filters": [reg_filter()],
-            },
-        )
-        c_off = _get_or_create_slice(
-            db,
-            Slice,
-            offense,
-            "Team offense EPA per play",
-            "echarts_timeseries_bar",
-            {
-                "x_axis": "team",
-                "metrics": [metric_off],
-                "orientation": "horizontal",
-                "adhoc_filters": [reg_filter()],
-            },
-        )
-        c_def = _get_or_create_slice(
-            db,
-            Slice,
-            defense,
-            "Team defense EPA per play",
-            "echarts_timeseries_bar",
-            {
-                "x_axis": "team",
-                "metrics": [metric_def],
-                "orientation": "horizontal",
-                "adhoc_filters": [reg_filter()],
-            },
-        )
-        c_net = _get_or_create_slice(
-            db,
-            Slice,
-            points,
-            "Team net EPA",
-            "echarts_timeseries_bar",
-            {
-                "x_axis": "team",
-                "metrics": [metric_net],
-                "orientation": "horizontal",
-                "adhoc_filters": [reg_filter()],
-            },
-        )
-        c_eff = _get_or_create_slice(
-            db,
-            Slice,
-            weekly,
-            "Efficiency net EPA",
-            "echarts_timeseries_bar",
-            {
-                "x_axis": "team",
-                "metrics": [week_net],
-                "orientation": "horizontal",
-            },
-        )
-        c_odds = _get_or_create_slice(
-            db, Slice, odds, "Live odds", "table", {"all_columns": _column_names(odds), "query_mode": "raw"}
-        )
-        c_picks = _get_or_create_slice(
-            db, Slice, picks, "Latest picks", "table", {"all_columns": _column_names(picks), "query_mode": "raw"}
-        )
-        c_grades = _get_or_create_slice(
-            db,
-            Slice,
-            grades,
-            "ATS and O-U grades",
-            "table",
-            {"all_columns": _column_names(grades), "query_mode": "raw"},
-        )
-        c_plays = _get_or_create_slice(
-            db, Slice, plays, "Plays", "table", {"all_columns": _column_names(plays), "query_mode": "raw"}
-        )
-        c_flags = _get_or_create_slice(
-            db,
-            Slice,
-            flags,
-            "Team/unit flags",
-            "table",
-            {"all_columns": _column_names(flags), "query_mode": "raw"},
-        )
-
-        season_table = tables.get("sem_team_season") or points
-        week_table = weekly
-        margin = saved_metric("point_diff")
-        off_epa = saved_metric("off_epa_per_play")
-        def_epa = saved_metric("def_epa_per_play")
-        pass_epa = saved_metric("pass_epa_per_play")
-        rush_epa = saved_metric("rush_epa_per_play")
-        c_margin = _get_or_create_slice(
-            db,
-            Slice,
-            points,
-            "Scoring margin",
-            "echarts_timeseries_bar",
-            {
-                "x_axis": "team",
-                "metrics": [margin],
-                "orientation": "horizontal",
-                "x_axis_sort": "point_diff",
-                "x_axis_sort_asc": False,
-                "y_axis_format": "+,.0f",
-                "show_legend": False,
-                "adhoc_filters": [reg_filter()],
-            },
-        )
-        c_off_eff = _get_or_create_slice(
-            db,
-            Slice,
-            points,
-            "Offensive efficiency",
-            "echarts_timeseries_bar",
-            {
-                "x_axis": "team",
-                "metrics": [off_epa],
-                "orientation": "horizontal",
-                "x_axis_sort": "off_epa_per_play",
-                "x_axis_sort_asc": False,
-                "y_axis_format": "+.3f",
-                "show_legend": False,
-                "adhoc_filters": [reg_filter()],
-            },
-        )
-        c_def_eff = _get_or_create_slice(
-            db,
-            Slice,
-            points,
-            "Defensive efficiency",
-            "echarts_timeseries_bar",
-            {
-                "x_axis": "team",
-                "metrics": [def_epa],
-                "orientation": "horizontal",
-                "x_axis_sort": "def_epa_per_play",
-                "x_axis_sort_asc": True,
-                "y_axis_format": "+.3f",
-                "show_legend": False,
-                "adhoc_filters": [reg_filter()],
-            },
-        )
-        c_pass_rush = _get_or_create_slice(
-            db,
-            Slice,
-            points,
-            "Pass versus rush efficiency",
-            "echarts_timeseries_bar",
-            {
-                "x_axis": "team",
-                "metrics": [pass_epa, rush_epa],
-                "groupby": [],
-                "orientation": "horizontal",
-                "x_axis_sort": "pass_epa_per_play",
-                "x_axis_sort_asc": False,
-                "y_axis_format": "+.3f",
-                "show_legend": True,
-                "adhoc_filters": [reg_filter()],
-            },
-        )
-        c_heat = _get_or_create_slice(
-            db,
-            Slice,
-            week_table,
-            "Weekly efficiency heatmap",
-            "heatmap_v2",
-            {
-                "x_axis": "week_label",
-                "groupby": "team",
-                "metric": week_net,
-                "row_limit": 10000,
-                "sort_x_axis": "alpha_asc",
-                "sort_y_axis": "alpha_asc",
-                "normalize_across": "heatmap",
-                "legend_type": "continuous",
-                "linear_color_scheme": "blue_white_red",
-                "show_legend": True,
-                "show_values": False,
-            },
-        )
-        c_trend = _get_or_create_slice(
-            db,
-            Slice,
-            week_table,
-            "Weekly efficiency trend",
-            "echarts_timeseries_line",
-            {
-                "x_axis": "week_label",
-                "metrics": [week_net],
-                "groupby": ["team"],
-                "row_limit": 10000,
-                "y_axis_format": "+.3f",
-                "rich_tooltip": True,
-                "zoomable": True,
-                "markerEnabled": False,
-                "show_legend": True,
-            },
-        )
-        stat_columns = [
-            "season",
-            "team",
-            "wins",
-            "losses",
-            "ties",
-            "points_for",
-            "points_against",
-            "point_diff",
-            "ppg",
-            "papg",
-            "off_epa_per_play",
-            "def_epa_per_play",
-            "net_epa",
-            "pass_epa_per_play",
-            "rush_epa_per_play",
-            "success_rate",
-            "yards_per_play",
-            "takeaways",
+        form = tables["sem_game_roster_form"]
+        offense_metrics = [
+            saved_metric("prior_games"),
+            saved_metric("player_passing_yards"),
+            saved_metric("epa_per_dropback"),
+            saved_metric("player_rushing_yards"),
+            saved_metric("yards_per_carry"),
+            saved_metric("player_receiving_yards"),
+            saved_metric("yards_per_target"),
         ]
-        present = set(_column_names(season_table))
-        c_stat = _get_or_create_slice(
-            db,
-            Slice,
-            season_table,
-            "Season stat line",
-            "table",
-            {
-                "all_columns": [name for name in stat_columns if not present or name in present],
-                "query_mode": "raw",
-                "order_by_cols": ['["net_epa", false]'],
-                "row_limit": 500,
-                "column_config": {
-                    "point_diff": {"d3NumberFormat": "+,.0f"},
-                    "ppg": {"d3NumberFormat": ".1f"},
-                    "papg": {"d3NumberFormat": ".1f"},
-                    "off_epa_per_play": {"d3NumberFormat": "+.3f"},
-                    "def_epa_per_play": {"d3NumberFormat": "+.3f"},
-                    "net_epa": {"d3NumberFormat": "+.3f"},
-                    "pass_epa_per_play": {"d3NumberFormat": "+.3f"},
-                    "rush_epa_per_play": {"d3NumberFormat": "+.3f"},
-                    "success_rate": {"d3NumberFormat": ".1%"},
-                    "yards_per_play": {"d3NumberFormat": ".2f"},
-                },
-            },
-        )
+        defense_metrics = [
+            saved_metric("prior_games"),
+            saved_metric("tackles"),
+            saved_metric("assisted_tackles"),
+            saved_metric("player_sacks"),
+            saved_metric("player_interceptions"),
+            saved_metric("passes_defended"),
+        ]
+        groupby = ["player", "position", "roster_status", "is_inactive", "prior_games"]
 
+        def roster_slice(name: str, offense: bool, home: bool):
+            return _get_or_create_slice(
+                db,
+                Slice,
+                form,
+                name,
+                "table",
+                {
+                    "query_mode": "aggregate",
+                    "groupby": groupby,
+                    "metrics": offense_metrics if offense else defense_metrics,
+                    "adhoc_filters": [position_filter(offense), team_side_filter(home)],
+                    "row_limit": 500,
+                    "order_desc": True,
+                },
+            )
+
+        charts = [
+            roster_slice("Away offense", True, False),
+            roster_slice("Home offense", True, True),
+            roster_slice("Away defense", False, False),
+            roster_slice("Home defense", False, True),
+        ]
         _get_or_create_dashboard(
             db,
             Dashboard,
-            "Explore",
-            "explore",
-            [c_points, c_off, c_def, c_net],
-            REFRESH_NOTE,
+            "Game roster form",
+            "game-roster-form",
+            charts,
+            "Select a game. Rosters are the season roster. Stats are each player's previous 12 appearances.\n\n"
+            + REFRESH_NOTE,
             owner,
-        )
-        _get_or_create_dashboard(
-            db, Dashboard, "Efficiency", "efficiency", [c_eff], REFRESH_NOTE, owner
-        )
-        _get_or_create_dashboard(
-            db,
-            Dashboard,
-            "Board",
-            "board",
-            [c_odds, c_picks, c_grades],
-            REFRESH_NOTE,
-            owner,
-        )
-        _get_or_create_dashboard(
-            db,
-            Dashboard,
-            "Recommendations",
-            "recommendations",
-            [c_plays, c_flags],
-            REFRESH_NOTE,
-            owner,
-        )
-        nfl_charts = [c_margin, c_off_eff, c_def_eff, c_pass_rush, c_heat, c_trend, c_stat]
-        _get_or_create_dashboard(
-            db,
-            Dashboard,
-            "NFL team dashboard",
-            "nfl-teams",
-            nfl_charts,
-            NFL_DASHBOARD_NOTE,
-            owner,
-            position_json=dashboard_rows(
+            position_json=dashboard_tabs(
                 [
-                    [(c_margin.id, c_margin.slice_name, 12)],
-                    [
-                        (c_off_eff.id, c_off_eff.slice_name, 6),
-                        (c_def_eff.id, c_def_eff.slice_name, 6),
-                    ],
-                    [(c_pass_rush.id, c_pass_rush.slice_name, 12)],
-                    [(c_heat.id, c_heat.slice_name, 12)],
-                    [(c_trend.id, c_trend.slice_name, 12)],
-                    [(c_stat.id, c_stat.slice_name, 12)],
-                ],
-                heights=[56, 50, 56, 70, 50, 55],
+                    {
+                        "id": "preview",
+                        "title": "Game roster form",
+                        "rows": [
+                            [
+                                (charts[0].id, charts[0].slice_name, 6),
+                                (charts[1].id, charts[1].slice_name, 6),
+                            ],
+                            [
+                                (charts[2].id, charts[2].slice_name, 6),
+                                (charts[3].id, charts[3].slice_name, 6),
+                            ],
+                        ],
+                        "heights": [70, 70],
+                    },
+                    {
+                        "id": "admin",
+                        "title": "Admin",
+                        "markdown": (
+                            "## Admin\n\n"
+                            "Refresh data sources. The host page on port 8000 must be running."
+                        ),
+                        "iframe": "http://127.0.0.1:8000/?embed=1",
+                    },
+                ]
             ),
             native_filters=[
-                season_filter(
-                    [points.id, season_table.id, week_table.id],
-                    _latest_season(),
-                )
+                season_filter([form.id], _latest_season(), scope_root="TAB-preview"),
+                week_filter([form.id], scope_root="TAB-preview"),
+                game_filter([form.id], scope_root="TAB-preview"),
+                inactive_filter([form.id], scope_root="TAB-preview"),
             ],
         )
-        c_player_game_team = _get_or_create_slice(
-            db,
-            Slice,
-            players,
-            "Player stats by game-time team",
-            "table",
-            {
-                "query_mode": "aggregate",
-                "groupby": ["player", "game_team", "position"],
-                "metrics": [
-                    saved_metric("player_passing_yards"),
-                    saved_metric("epa_per_dropback"),
-                    saved_metric("player_rushing_yards"),
-                    saved_metric("player_receiving_yards"),
-                    saved_metric("tackles"),
-                    saved_metric("player_sacks"),
-                ],
-                "adhoc_filters": [reg_filter()],
-                "row_limit": 500,
-                "order_desc": True,
-            },
-        )
-        c_player_current_team = _get_or_create_slice(
-            db,
-            Slice,
-            players,
-            "Player stats by current team",
-            "table",
-            {
-                "query_mode": "aggregate",
-                "groupby": ["player", "current_team", "position"],
-                "metrics": [
-                    saved_metric("player_passing_yards"),
-                    saved_metric("epa_per_dropback"),
-                    saved_metric("player_rushing_yards"),
-                    saved_metric("player_receiving_yards"),
-                    saved_metric("tackles"),
-                    saved_metric("player_sacks"),
-                ],
-                "adhoc_filters": [reg_filter()],
-                "row_limit": 500,
-                "order_desc": True,
-            },
-        )
-        _get_or_create_dashboard(
-            db,
-            Dashboard,
-            "Player stats",
-            "player-stats",
-            [c_player_game_team, c_player_current_team],
-            (
-                "Regular season. game_team is the team at kickoff. "
-                "current_team is the latest roster team.\n\n" + REFRESH_NOTE
-            ),
-            owner,
-            native_filters=[season_filter([players.id], _latest_season())],
-        )
+        for slug in OLD_DASHBOARD_SLUGS:
+            old = db.session.query(Dashboard).filter_by(slug=slug).one_or_none()
+            if old is not None:
+                db.session.delete(old)
+        keep_ids = {chart.id for chart in charts}
+        for slc in db.session.query(Slice).all():
+            if slc.id not in keep_ids:
+                db.session.delete(slc)
         _deprecate_gold_datasets(db, SqlaTable, Slice, database)
         db.session.commit()
         log.info("seeded NFL warehouse dashboards")

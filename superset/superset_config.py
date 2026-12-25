@@ -18,6 +18,13 @@ FEATURE_FLAGS = {
     "ALERT_REPORTS": False,
 }
 
+HTML_SANITIZATION_SCHEMA_EXTENSIONS = {
+    "attributes": {
+        "iframe": ["src", "width", "height", "style", "frameborder", "title"],
+    },
+    "tagNames": ["iframe"],
+}
+
 REDIS_URL = os.environ.get("REDIS_URL", "redis://redis:6379/0")
 
 CACHE_CONFIG = {

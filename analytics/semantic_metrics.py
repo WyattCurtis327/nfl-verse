@@ -313,6 +313,63 @@ NFELO_METRICS: tuple[DatasetMetric, ...] = (
     _metric("avg_qb_adj", "AVG(qb_adj)", "Average QB adjustment"),
 )
 
+ROSTER_FORM_METRICS: tuple[DatasetMetric, ...] = (
+    _metric("prior_games", "SUM(prior_games)", "Prior games"),
+    _metric("dropbacks", "SUM(dropbacks)", "Dropbacks"),
+    _metric("attempts", "SUM(attempts)", "Attempts"),
+    _metric("completions", "SUM(completions)", "Completions"),
+    _metric(
+        "completion_pct",
+        "SUM(completions) / NULLIF(SUM(attempts), 0)",
+        "Completion percentage",
+        d3format=".1%",
+    ),
+    _metric("player_passing_yards", "SUM(passing_yards)", "Passing yards"),
+    _metric("passing_epa", "SUM(passing_epa)", "Passing EPA"),
+    _metric(
+        "epa_per_dropback",
+        "SUM(passing_epa) / NULLIF(SUM(dropbacks), 0)",
+        "EPA per dropback",
+        d3format="+.3f",
+    ),
+    _metric("carries", "SUM(carries)", "Carries"),
+    _metric("player_rushing_yards", "SUM(rushing_yards)", "Rushing yards"),
+    _metric(
+        "yards_per_carry",
+        "SUM(rushing_yards) / NULLIF(SUM(carries), 0)",
+        "Yards per carry",
+        d3format=".2f",
+    ),
+    _metric("rushing_epa", "SUM(rushing_epa)", "Rushing EPA"),
+    _metric(
+        "epa_per_carry",
+        "SUM(rushing_epa) / NULLIF(SUM(carries), 0)",
+        "EPA per carry",
+        d3format="+.3f",
+    ),
+    _metric("targets", "SUM(targets)", "Targets"),
+    _metric("receptions", "SUM(receptions)", "Receptions"),
+    _metric("player_receiving_yards", "SUM(receiving_yards)", "Receiving yards"),
+    _metric(
+        "yards_per_target",
+        "SUM(receiving_yards) / NULLIF(SUM(targets), 0)",
+        "Yards per target",
+        d3format=".2f",
+    ),
+    _metric("receiving_epa", "SUM(receiving_epa)", "Receiving EPA"),
+    _metric(
+        "epa_per_target",
+        "SUM(receiving_epa) / NULLIF(SUM(targets), 0)",
+        "EPA per target",
+        d3format="+.3f",
+    ),
+    _metric("tackles", "SUM(tackles)", "Tackles"),
+    _metric("assisted_tackles", "SUM(assisted_tackles)", "Assisted tackles"),
+    _metric("player_sacks", "SUM(player_sacks)", "Sacks"),
+    _metric("player_interceptions", "SUM(player_interceptions)", "Interceptions"),
+    _metric("passes_defended", "SUM(passes_defended)", "Passes defended"),
+)
+
 DATASET_METRICS: dict[str, tuple[DatasetMetric, ...]] = {
     "sem_team_game": TEAM_GAME_METRICS,
     "sem_player_game": PLAYER_GAME_METRICS,
@@ -322,6 +379,7 @@ DATASET_METRICS: dict[str, tuple[DatasetMetric, ...]] = {
     "sem_game_line": GAME_LINE_METRICS,
     "sem_prediction_grade": GRADE_METRICS,
     "sem_nfelo_rating": NFELO_METRICS,
+    "sem_game_roster_form": ROSTER_FORM_METRICS,
 }
 
 

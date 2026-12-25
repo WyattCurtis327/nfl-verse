@@ -72,15 +72,29 @@
       white-space: pre-wrap;
     }
     .hint { color: var(--muted); font-size: 0.9rem; }
+    h2 { font-size: 1.05rem; margin: 20px 0 10px; }
+    body.embed main { padding-top: 16px; }
+    body.embed .charts-link { display: none; }
   </style>
 </head>
 <body>
   <main>
-    <h1>Refresh data</h1>
+    <h1>Admin</h1>
     <p class="lead">
-      Pull new schedules, rosters, live odds, and nfelo, then rebuild host views.
-      Charts live in <a href="http://127.0.0.1:8088">Apache Superset</a>.
+      Refresh data sources on disk, then rebuild host and Superset views.
+      <span class="charts-link">Charts live in <a href="http://127.0.0.1:8088/superset/dashboard/game-roster-form/">Apache Superset</a>.</span>
     </p>
+    <h2>Data sources</h2>
+    <div class="row">
+      <button class="primary" id="btn-update" data-action="update">Refresh all sources</button>
+      <button data-action="update" data-source="pbp">Play-by-play</button>
+      <button data-action="update" data-source="schedules">Schedules</button>
+      <button data-action="update" data-source="rosters">Rosters</button>
+      <button data-action="update" data-source="odds">Odds</button>
+      <button data-action="update" data-source="nfelo">nfelo</button>
+      <button id="btn-rebuild" data-action="rebuild">Rebuild views</button>
+    </div>
+    <h2>Board jobs</h2>
     <div class="row">
       <label>Season
         <input id="season" type="number" min="1999" step="1" />
@@ -88,18 +102,17 @@
       <label>Week (optional)
         <input id="week" type="number" min="1" max="22" step="1" />
       </label>
-    </div>
-    <div class="row">
-      <button class="primary" id="btn-update" data-action="update">Refresh data</button>
       <button id="btn-predict" data-action="predict">Predict</button>
       <button id="btn-grade" data-action="grade">Grade</button>
-      <button id="btn-rebuild" data-action="rebuild">Rebuild views</button>
     </div>
     <div id="status" class="status">Loading status…</div>
-    <p class="hint">One job at a time. Predict uses week when set. Grade needs season.</p>
+    <p class="hint">One job at a time. Each source refresh rebuilds DuckDB. Predict uses week when set. Grade needs season.</p>
     <pre id="log"></pre>
   </main>
   <script>
+    if (new URLSearchParams(location.search).get("embed") === "1") {
+      document.body.classList.add("embed");
+    }
     const statusEl = document.getElementById("status");
     const logEl = document.getElementById("log");
     const seasonEl = document.getElementById("season");
@@ -134,14 +147,14 @@
       if (res.ok) renderJob(await res.json());
     }
 
-    async function start(action) {
+    async function start(action, source) {
       const season = seasonEl.value ? Number(seasonEl.value) : null;
       const week = weekEl.value ? Number(weekEl.value) : null;
       setBusy(true);
       const res = await fetch("/api/jobs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, season, week }),
+        body: JSON.stringify({ action, season, week, source: source || null }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -153,7 +166,7 @@
       renderJob(body);
     }
 
-    buttons.forEach((b) => b.addEventListener("click", () => start(b.dataset.action)));
+    buttons.forEach((b) => b.addEventListener("click", () => start(b.dataset.action, b.dataset.source)));
     loadMeta();
     poll();
     setInterval(poll, 1500);

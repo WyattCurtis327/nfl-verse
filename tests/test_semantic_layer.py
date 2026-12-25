@@ -271,6 +271,15 @@ def test_dataset_metrics_match_metricflow_ratio_names() -> None:
     assert "NULLIF" in grades["ats_rate"]
 
 
+def test_roster_form_metrics_match_metricflow_ratio_names():
+    from analytics.semantic_metrics import DATASET_METRICS
+
+    form = {item["metric_name"]: item["expression"] for item in DATASET_METRICS["sem_game_roster_form"]}
+    assert form["epa_per_dropback"] == "SUM(passing_epa) / NULLIF(SUM(dropbacks), 0)"
+    assert form["yards_per_carry"] == "SUM(rushing_yards) / NULLIF(SUM(carries), 0)"
+    assert form["yards_per_target"] == "SUM(receiving_yards) / NULLIF(SUM(targets), 0)"
+
+
 def test_missing_sources_leave_team_score_absent(tmp_path: Path) -> None:
     con = build_from_frames(tmp_path)
     try:

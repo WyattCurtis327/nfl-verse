@@ -46,14 +46,27 @@ def _after_job_success() -> None:
     refresh_container_warehouse()
 
 
-def start_job(action: str, *, season: int | None = None, week: int | None = None):
-    return start(action, season=season, week=week, on_success=_after_job_success)
+def start_job(
+    action: str,
+    *,
+    season: int | None = None,
+    week: int | None = None,
+    source: str | None = None,
+):
+    return start(
+        action,
+        season=season,
+        week=week,
+        source=source,
+        on_success=_after_job_success,
+    )
 
 
 class JobBody(BaseModel):
     action: str
     season: int | None = None
     week: int | None = None
+    source: str | None = None
 
 
 def create_app() -> FastAPI:
@@ -94,7 +107,12 @@ def create_app() -> FastAPI:
     @app.post("/api/jobs")
     def job_start(body: JobBody):
         try:
-            state = start_job(action=body.action, season=body.season, week=body.week)
+            state = start_job(
+                action=body.action,
+                season=body.season,
+                week=body.week,
+                source=body.source,
+            )
         except JobBusyError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         except ValueError as exc:
