@@ -2,6 +2,8 @@
 
 Local nflverse + DuckDB warehouse and multi-model pick engine. Predictions are stored as parquet and graded against final scores.
 
+The warehouse follows adapted SUDM layers: parquet landing (`data/landing/`) → Silver Source → hubs and spokes → Gold in `data/warehouse/nflverse.duckdb`. Weekly CLIs live in `weekly/` (`python -m weekly.update`). Fantasy/draft/Yahoo CLIs live in `fantasy/` (`python -m fantasy.ranks`). Run dumps go to `artifacts/`. The API, notebooks, and prediction models read Gold tables (`dim_`, `fact_`). Superset reads semantic views (`sem_*`) that wrap Gold. See `docs/adr/0002-sudm-layers.md`.
+
 ## Language
 
 **Walk-forward**:

@@ -5,32 +5,24 @@ from typing import Any
 import duckdb
 import pandas as pd
 
+from analytics.dbt_run import GOLD_TABLES, apply_search_path
 from common import DB_PATH
 
 VIEW_REASONS: dict[str, str] = {
-    "pbp": "no_pbp",
-    "schedules": "no_schedules",
-    "live_odds": "no_live_odds",
-    "game_predictions": "no_predictions",
-    "prediction_grades": "no_grades",
+    "fact_play": "no_pbp",
+    "dim_game": "no_schedules",
+    "fact_team_game": "no_schedules",
+    "fact_game_line": "no_live_odds",
+    "fact_game_prediction": "no_predictions",
+    "fact_prediction_grade": "no_grades",
 }
 
-WAREHOUSE_VIEWS: tuple[str, ...] = (
-    "pbp",
-    "schedules",
-    "rosters",
-    "closing_lines",
-    "live_odds",
-    "live_lines",
-    "nfelo_ratings",
-    "nfelo_games",
-    "game_predictions",
-    "prediction_grades",
-)
+WAREHOUSE_VIEWS: tuple[str, ...] = GOLD_TABLES
 
 
 def connect_readonly() -> duckdb.DuckDBPyConnection:
-    return duckdb.connect(str(DB_PATH), read_only=True)
+    con = duckdb.connect(str(DB_PATH), read_only=True)
+    return apply_search_path(con)
 
 
 def view_exists(con: duckdb.DuckDBPyConnection, name: str) -> bool:

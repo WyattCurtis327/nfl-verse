@@ -19,6 +19,8 @@ COPY common.py /app/nflverse/common.py
 COPY dbt_project.yml /app/nflverse/dbt_project.yml
 COPY profiles.yml /app/nflverse/profiles.yml
 COPY models /app/nflverse/models
+COPY macros /app/nflverse/macros
+COPY seeds /app/nflverse/seeds
 COPY superset/warehouse.py /app/pythonpath/warehouse.py
 COPY superset/seed_dashboards.py /app/pythonpath/seed_dashboards.py
 COPY superset/superset_config.py /app/pythonpath/superset_config.py

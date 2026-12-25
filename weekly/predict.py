@@ -5,8 +5,13 @@ from __future__ import annotations
 import argparse
 import sys
 from datetime import date
+from pathlib import Path
 
 import pandas as pd
+
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
 
 from api.download_nfelo import download_nfelo
 from predictions.models import MODEL_IDS, ModelRunContext, run_all_models
@@ -58,12 +63,12 @@ def _odds_frame(
     else:
         source = closing
     if source.empty:
-        raise SystemExit("No live or closing odds available. Run python update.py first.")
+        raise SystemExit("No live or closing odds available. Run python -m weekly.update first.")
 
     odds = prepare_odds_for_simulation(source, preferred_bookmaker=preferred_bookmaker)
     if "season" in odds.columns:
         odds = odds[odds["season"] == season].copy()
-    schedule = filter_schedule_game_types(ctx["schedules"])
+    schedule = filter_schedule_game_types(ctx["dim_game"])
     schedule = schedule[schedule["season"] == season].copy()
     return merge_schedule_onto_odds(odds, schedule)
 
@@ -120,7 +125,7 @@ def run_week(
     include_completed: bool,
 ) -> pd.DataFrame:
     ctx = load_context()
-    schedule = filter_schedule_game_types(ctx["schedules"])
+    schedule = filter_schedule_game_types(ctx["dim_game"])
     schedule = schedule[schedule["season"] == season].copy()
     if schedule.empty:
         raise SystemExit(f"No schedule rows for season {season}")
@@ -130,7 +135,7 @@ def run_week(
     if week is None:
         raise SystemExit("No unplayed week found. Pass --week explicitly.")
 
-    pbp = _pbp_for_season(ctx["pbp"], prior_season, current_pbp_season)
+    pbp = _pbp_for_season(ctx["fact_play"], prior_season, current_pbp_season)
     if pbp.empty:
         raise SystemExit(
             f"No play-by-play for seasons {prior_season}/{current_pbp_season}. "
@@ -202,7 +207,7 @@ def run_backtest(
 ) -> None:
     ctx = load_context()
     prior_season = season - 1
-    schedule = filter_schedule_game_types(ctx["schedules"])
+    schedule = filter_schedule_game_types(ctx["dim_game"])
     schedule = schedule[schedule["season"] == season].copy()
     odds = prepare_odds_for_simulation(ctx["closing_lines"], preferred_bookmaker="nflverse")
     odds = odds[odds["season"] == season].copy() if "season" in odds.columns else odds
@@ -211,7 +216,7 @@ def run_backtest(
     if not weeks:
         raise SystemExit(f"No REG weeks with closing lines for {season} in {start_week}-{end_week}")
 
-    pbp = _pbp_for_season(ctx["pbp"], prior_season, None)
+    pbp = _pbp_for_season(ctx["fact_play"], prior_season, None)
     profiles = compute_team_scoring_profiles(pbp)
     if profiles.empty:
         raise SystemExit(f"No PBP profiles from {prior_season}")
@@ -266,7 +271,7 @@ def run_backtest(
         if csv_path is not None:
             print(f"Wrote {csv_path}")
     print(f"Backtest written to {PREDICTIONS_PATH}")
-    print("Grade with: python grade.py --season", season)
+    print("Grade with: python -m weekly.grade --season", season)
 
 
 def main() -> int:

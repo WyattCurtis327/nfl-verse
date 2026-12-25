@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from analytics.dbt_run import DASHBOARD_VIEWS, setup_warehouse
+from analytics.dbt_run import setup_warehouse
 
 
 def _write_parquet(path: Path, frame: pd.DataFrame) -> None:
@@ -26,6 +26,7 @@ def test_schedules_view_from_posix_parquet(tmp_path: Path) -> None:
                     "away_team": "SF",
                     "home_score": 24,
                     "away_score": 17,
+                    "gameday": "2025-09-07",
                 }
             ]
         ),
@@ -33,10 +34,10 @@ def test_schedules_view_from_posix_parquet(tmp_path: Path) -> None:
     db = tmp_path / "warehouse.duckdb"
     con = setup_warehouse(db, tmp_path)
     try:
-        n = con.execute("SELECT COUNT(*) FROM schedules").fetchone()[0]
+        n = con.execute("SELECT COUNT(*) FROM dim_game").fetchone()[0]
         assert n == 1
         points = con.execute(
-            "SELECT team, point_diff FROM explore_points ORDER BY team"
+            "SELECT team, point_diff FROM fact_team_game ORDER BY team"
         ).fetchall()
         assert ("SEA", 7) in points
         assert ("SF", -7) in points
@@ -54,17 +55,17 @@ def test_missing_parquet_drops_view(tmp_path: Path) -> None:
                 "SELECT table_name FROM information_schema.tables"
             ).fetchall()
         }
-        assert "schedules" not in names
-        assert "pbp" not in names
-        for view in DASHBOARD_VIEWS:
-            assert view not in names
+        assert "dim_game" not in names
+        assert "fact_play" not in names
+        assert "fact_team_game" not in names
+        assert "fact_pick" not in names
     finally:
         con.close()
 
 
 def test_plays_uses_ensemble_threshold(tmp_path: Path) -> None:
     _write_parquet(
-        tmp_path / "predictions" / "game_predictions.parquet",
+        tmp_path / "board" / "game_predictions.parquet",
         pd.DataFrame(
             [
                 {
@@ -102,7 +103,7 @@ def test_plays_uses_ensemble_threshold(tmp_path: Path) -> None:
     con = setup_warehouse(db, tmp_path)
     try:
         rows = con.execute(
-            "SELECT market, pick, models_agree, n_base_models FROM plays ORDER BY market"
+            "SELECT market, pick, models_agree, n_base_models FROM fact_pick ORDER BY market"
         ).fetchall()
         assert rows == [("spread", "SEA", 1, 1)]
     finally:

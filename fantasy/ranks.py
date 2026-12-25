@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
 
 import pandas as pd
 
-from common import ROOT
-from setup_duckdb import setup
+from common import FANTASY_ARTIFACTS_DIR
+from weekly.setup_duckdb import setup
 
-OUT = ROOT / "data" / "predictions" / "fantasy_2026_top100_league.csv"
+OUT = FANTASY_ARTIFACTS_DIR / "fantasy_2026_top100_league.csv"
 POSITIONS = ("QB", "RB", "WR", "TE")
 TOP_N = 100
 
@@ -78,8 +83,8 @@ def main() -> None:
                     WHEN LOWER(CAST(p.two_point_conv_result AS VARCHAR)) = 'success'
                     THEN 1 ELSE 0 END) AS two_pt,
                 0.0 AS return_td
-            FROM pbp p
-            INNER JOIN schedules s USING (game_id)
+            FROM fact_play p
+            INNER JOIN dim_game s USING (game_id)
             WHERE p.season = 2025 AND s.game_type = 'REG' AND p.passer_player_id IS NOT NULL
             GROUP BY p.game_id, p.passer_player_id
 
@@ -97,8 +102,8 @@ def main() -> None:
                     WHEN LOWER(CAST(p.two_point_conv_result AS VARCHAR)) = 'success'
                     THEN 1 ELSE 0 END),
                 0
-            FROM pbp p
-            INNER JOIN schedules s USING (game_id)
+            FROM fact_play p
+            INNER JOIN dim_game s USING (game_id)
             WHERE p.season = 2025 AND s.game_type = 'REG' AND p.rusher_player_id IS NOT NULL
             GROUP BY p.game_id, p.rusher_player_id
 
@@ -116,8 +121,8 @@ def main() -> None:
                     WHEN LOWER(CAST(p.two_point_conv_result AS VARCHAR)) = 'success'
                     THEN 1 ELSE 0 END),
                 0
-            FROM pbp p
-            INNER JOIN schedules s USING (game_id)
+            FROM fact_play p
+            INNER JOIN dim_game s USING (game_id)
             WHERE p.season = 2025 AND s.game_type = 'REG' AND p.receiver_player_id IS NOT NULL
             GROUP BY p.game_id, p.receiver_player_id
 
@@ -128,8 +133,8 @@ def main() -> None:
                 ANY_VALUE(COALESCE(p.kickoff_returner_player_name, p.punt_returner_player_name)),
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 SUM(COALESCE(p.return_touchdown, 0))
-            FROM pbp p
-            INNER JOIN schedules s USING (game_id)
+            FROM fact_play p
+            INNER JOIN dim_game s USING (game_id)
             WHERE p.season = 2025 AND s.game_type = 'REG'
               AND COALESCE(p.kickoff_returner_player_id, p.punt_returner_player_id) IS NOT NULL
               AND COALESCE(p.return_touchdown, 0) > 0
@@ -148,15 +153,15 @@ def main() -> None:
             SELECT rusher_player_id AS player_id, game_id,
                    SUM(COALESCE(rushing_yards, 0)) AS rush_yds,
                    0.0 AS rec_yds
-            FROM pbp p
-            INNER JOIN schedules s USING (game_id)
+            FROM fact_play p
+            INNER JOIN dim_game s USING (game_id)
             WHERE p.season = 2025 AND s.game_type = 'REG' AND rusher_player_id IS NOT NULL
             GROUP BY 1, 2
             UNION ALL
             SELECT receiver_player_id, game_id, 0,
                    SUM(COALESCE(receiving_yards, 0))
-            FROM pbp p
-            INNER JOIN schedules s USING (game_id)
+            FROM fact_play p
+            INNER JOIN dim_game s USING (game_id)
             WHERE p.season = 2025 AND s.game_type = 'REG' AND receiver_player_id IS NOT NULL
             GROUP BY 1, 2
         )
@@ -174,7 +179,7 @@ def main() -> None:
             status,
             years_exp,
             depth_chart_position
-        FROM rosters
+        FROM dim_player_season
         WHERE season = 2026
           AND position IN ('QB', 'RB', 'WR', 'TE')
         QUALIFY ROW_NUMBER() OVER (

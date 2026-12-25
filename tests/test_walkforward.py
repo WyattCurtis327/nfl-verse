@@ -449,7 +449,7 @@ def test_play_ats_uses_threshold_as_filter():
     assert ats == 1.0
 
 
-import walkforward as walkforward_cli
+import weekly.walkforward as walkforward_cli
 
 
 def test_run_walkforward_exits_when_no_weeks(monkeypatch):
@@ -457,8 +457,8 @@ def test_run_walkforward_exits_when_no_weeks(monkeypatch):
         walkforward_cli,
         "load_context",
         lambda: {
-            "pbp": pd.DataFrame(),
-            "schedules": pd.DataFrame(columns=["season", "week", "game_type", "game_id", "home_score", "away_score"]),
+            "fact_play": pd.DataFrame(),
+            "dim_game": pd.DataFrame(columns=["season", "week", "game_type", "game_id", "home_score", "away_score"]),
             "closing_lines": pd.DataFrame(),
             "nfelo_ratings": pd.DataFrame(),
             "nfelo_games": pd.DataFrame(),

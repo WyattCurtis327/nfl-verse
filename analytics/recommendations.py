@@ -164,13 +164,13 @@ def build_flags(
     net = net_unit(con, stats_season)
     if net.reason:
         return {"flags": [], "reason": net.reason}
-    reason = missing_reason(con, "schedules")
+    reason = missing_reason(con, "dim_game")
     if reason:
         return {"flags": [], "reason": reason}
     games = con.execute(
         """
         SELECT away_team, home_team
-        FROM schedules
+        FROM dim_game
         WHERE season = ? AND week = ?
           AND game_type IN ('REG', 'WC', 'DIV', 'CON', 'SB')
         """,

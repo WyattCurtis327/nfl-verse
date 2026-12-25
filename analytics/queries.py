@@ -9,23 +9,6 @@ from analytics.types import TableResult
 
 
 POINTS_SQL = """
-WITH games AS (
-    SELECT home_team AS team, home_score AS points_for, away_score AS points_against
-    FROM schedules
-    WHERE season = ?
-      AND game_type = 'REG'
-      AND home_score IS NOT NULL
-      AND away_score IS NOT NULL
-      AND (? IS NULL OR week <= ?)
-    UNION ALL
-    SELECT away_team AS team, away_score AS points_for, home_score AS points_against
-    FROM schedules
-    WHERE season = ?
-      AND game_type = 'REG'
-      AND home_score IS NOT NULL
-      AND away_score IS NOT NULL
-      AND (? IS NULL OR week <= ?)
-)
 SELECT
     team,
     COUNT(*) AS games,
@@ -34,85 +17,59 @@ SELECT
     SUM(points_for) - SUM(points_against) AS point_diff,
     AVG(points_for) AS ppg,
     AVG(points_against) AS papg
-FROM games
+FROM fact_team_game
+WHERE season = ?
+  AND game_type = 'REG'
+  AND points_for IS NOT NULL
+  AND points_against IS NOT NULL
+  AND (? IS NULL OR week <= ?)
 GROUP BY team
 ORDER BY point_diff DESC, ppg DESC
 """
 
 
 OFFENSE_SQL = """
-WITH plays AS (
-    SELECT
-        p.posteam AS team,
-        p.play_type,
-        p.epa,
-        p.success,
-        p.yards_gained,
-        p.passing_yards,
-        p.rushing_yards,
-        p.interception,
-        p.sack,
-        p.touchdown
-    FROM pbp p
-    INNER JOIN schedules s USING (game_id)
-    WHERE p.season = ?
-      AND s.game_type = 'REG'
-      AND p.posteam IS NOT NULL
-      AND p.play_type IN ('pass', 'run')
-      AND (? IS NULL OR s.week <= ?)
-)
 SELECT
     team,
-    COUNT(*) AS snaps,
-    AVG(epa) AS off_epa_per_play,
-    AVG(CAST(success AS DOUBLE)) AS success_rate,
-    AVG(yards_gained) AS yards_per_play,
-    AVG(epa) FILTER (WHERE play_type = 'pass') AS pass_epa_per_play,
-    AVG(epa) FILTER (WHERE play_type = 'run') AS rush_epa_per_play,
+    SUM(plays) AS snaps,
+    SUM(epa) / NULLIF(SUM(off_epa_plays), 0) AS off_epa_per_play,
+    SUM(successes) / NULLIF(SUM(success_plays), 0) AS success_rate,
+    SUM(yards) / NULLIF(SUM(plays), 0) AS yards_per_play,
+    SUM(pass_epa) / NULLIF(SUM(pass_epa_plays), 0) AS pass_epa_per_play,
+    SUM(rush_epa) / NULLIF(SUM(rush_epa_plays), 0) AS rush_epa_per_play,
     SUM(COALESCE(passing_yards, 0)) AS passing_yards,
     SUM(COALESCE(rushing_yards, 0)) AS rushing_yards,
-    SUM(COALESCE(touchdown, 0)) AS tds,
-    SUM(COALESCE(interception, 0)) AS ints,
-    SUM(COALESCE(sack, 0)) AS sacks_taken
-FROM plays
+    SUM(COALESCE(touchdowns, 0)) AS tds,
+    SUM(COALESCE(interceptions, 0)) AS ints,
+    SUM(COALESCE(sacks_taken, 0)) AS sacks_taken
+FROM fact_team_game
+WHERE season = ?
+  AND game_type = 'REG'
+  AND plays IS NOT NULL
+  AND (? IS NULL OR week <= ?)
 GROUP BY team
 ORDER BY off_epa_per_play DESC
 """
 
 
 DEFENSE_SQL = """
-WITH plays AS (
-    SELECT
-        p.defteam AS team,
-        p.play_type,
-        p.epa,
-        p.success,
-        p.yards_gained,
-        p.interception,
-        p.sack,
-        p.fumble_lost,
-        p.touchdown
-    FROM pbp p
-    INNER JOIN schedules s USING (game_id)
-    WHERE p.season = ?
-      AND s.game_type = 'REG'
-      AND p.defteam IS NOT NULL
-      AND p.play_type IN ('pass', 'run')
-      AND (? IS NULL OR s.week <= ?)
-)
 SELECT
     team,
-    COUNT(*) AS snaps,
-    AVG(epa) AS def_epa_per_play,
-    AVG(CAST(success AS DOUBLE)) AS success_rate_allowed,
-    AVG(yards_gained) AS yards_per_play_allowed,
-    AVG(epa) FILTER (WHERE play_type = 'pass') AS pass_epa_allowed,
-    AVG(epa) FILTER (WHERE play_type = 'run') AS rush_epa_allowed,
-    SUM(COALESCE(sack, 0)) AS sacks,
-    SUM(COALESCE(interception, 0)) AS ints,
-    SUM(COALESCE(fumble_lost, 0)) AS fumbles_recovered,
-    SUM(COALESCE(touchdown, 0)) AS tds_allowed
-FROM plays
+    SUM(def_plays) AS snaps,
+    SUM(epa_allowed) / NULLIF(SUM(def_epa_plays), 0) AS def_epa_per_play,
+    SUM(successes_allowed) / NULLIF(SUM(def_success_plays), 0) AS success_rate_allowed,
+    SUM(yards_allowed) / NULLIF(SUM(def_plays), 0) AS yards_per_play_allowed,
+    SUM(pass_epa_allowed_sum) / NULLIF(SUM(def_pass_plays), 0) AS pass_epa_allowed,
+    SUM(rush_epa_allowed_sum) / NULLIF(SUM(def_rush_plays), 0) AS rush_epa_allowed,
+    SUM(COALESCE(sacks, 0)) AS sacks,
+    SUM(COALESCE(def_interceptions, 0)) AS ints,
+    SUM(COALESCE(fumbles_recovered, 0)) AS fumbles_recovered,
+    SUM(COALESCE(touchdowns_allowed, 0)) AS tds_allowed
+FROM fact_team_game
+WHERE season = ?
+  AND game_type = 'REG'
+  AND def_plays IS NOT NULL
+  AND (? IS NULL OR week <= ?)
 GROUP BY team
 ORDER BY def_epa_per_play ASC
 """
@@ -121,8 +78,9 @@ ORDER BY def_epa_per_play ASC
 ODDS_SQL = """
 SELECT gameday, week, away_team, home_team, spread_line, total_line,
        home_moneyline, away_moneyline, bookmaker
-FROM live_odds
+FROM fact_game_line
 WHERE season = ? AND week = ? AND bookmaker = ?
+  AND (line_source = 'live' OR line_source IS NULL)
 ORDER BY gameday, home_team
 """
 
@@ -148,7 +106,7 @@ SELECT
     AVG(CASE WHEN total_push IS NOT TRUE THEN CAST(total_correct AS DOUBLE) END) AS ou,
     COUNT(CASE WHEN spread_push IS NOT TRUE THEN 1 END) AS n_spread,
     COUNT(CASE WHEN total_push IS NOT TRUE THEN 1 END) AS n_total
-FROM prediction_grades
+FROM fact_prediction_grade
 WHERE season = ?
   AND (? IS NULL OR week = ?)
 GROUP BY 1
@@ -157,15 +115,15 @@ ORDER BY ats DESC NULLS LAST
 
 
 def team_points(con: duckdb.DuckDBPyConnection, season: int, week: int | None = None) -> TableResult:
-    reason = missing_reason(con, "schedules")
+    reason = missing_reason(con, "fact_team_game")
     if reason:
         return TableResult(pd.DataFrame(), reason)
-    frame = con.execute(POINTS_SQL, [season, week, week, season, week, week]).df()
+    frame = con.execute(POINTS_SQL, [season, week, week]).df()
     return TableResult(frame)
 
 
 def offense_epa(con: duckdb.DuckDBPyConnection, season: int, week: int | None = None) -> TableResult:
-    reason = missing_reason(con, "pbp", "schedules")
+    reason = missing_reason(con, "fact_play", "fact_team_game")
     if reason:
         return TableResult(pd.DataFrame(), reason)
     frame = con.execute(OFFENSE_SQL, [season, week, week]).df()
@@ -173,7 +131,7 @@ def offense_epa(con: duckdb.DuckDBPyConnection, season: int, week: int | None = 
 
 
 def defense_epa(con: duckdb.DuckDBPyConnection, season: int, week: int | None = None) -> TableResult:
-    reason = missing_reason(con, "pbp", "schedules")
+    reason = missing_reason(con, "fact_play", "fact_team_game")
     if reason:
         return TableResult(pd.DataFrame(), reason)
     frame = con.execute(DEFENSE_SQL, [season, week, week]).df()
@@ -199,35 +157,10 @@ def net_unit(con: duckdb.DuckDBPyConnection, season: int, week: int | None = Non
 
 
 WEEKLY_NET_SQL = """
-WITH off AS (
-    SELECT s.week, p.posteam AS team, AVG(p.epa) AS off_epa
-    FROM pbp p
-    INNER JOIN schedules s USING (game_id)
-    WHERE p.season = ?
-      AND s.game_type = 'REG'
-      AND p.posteam IS NOT NULL
-      AND p.play_type IN ('pass', 'run')
-      AND (? IS NULL OR s.week <= ?)
-    GROUP BY 1, 2
-),
-def AS (
-    SELECT s.week, p.defteam AS team, AVG(p.epa) AS def_epa
-    FROM pbp p
-    INNER JOIN schedules s USING (game_id)
-    WHERE p.season = ?
-      AND s.game_type = 'REG'
-      AND p.defteam IS NOT NULL
-      AND p.play_type IN ('pass', 'run')
-      AND (? IS NULL OR s.week <= ?)
-    GROUP BY 1, 2
-),
-weekly AS (
-    SELECT o.team, o.week, o.off_epa - d.def_epa AS net_epa
-    FROM off o
-    INNER JOIN def d ON o.team = d.team AND o.week = d.week
-)
 SELECT team, COUNT(*) AS weeks, STDDEV_SAMP(net_epa) AS week_net_std
-FROM weekly
+FROM fact_team_week
+WHERE season = ?
+  AND (? IS NULL OR week <= ?)
 GROUP BY team
 """
 
@@ -242,7 +175,10 @@ def efficiency_board(con: duckdb.DuckDBPyConnection, season: int, week: int | No
         return deff
     if off.frame.empty or deff.frame.empty:
         return TableResult(pd.DataFrame())
-    weekly = con.execute(WEEKLY_NET_SQL, [season, week, week, season, week, week]).df()
+    if not view_exists(con, "fact_team_week"):
+        weekly = pd.DataFrame(columns=["team", "weeks", "week_net_std"])
+    else:
+        weekly = con.execute(WEEKLY_NET_SQL, [season, week, week]).df()
     frame = off.frame[["team", "off_epa_per_play"]].merge(
         deff.frame[["team", "def_epa_per_play"]],
         on="team",
@@ -253,7 +189,8 @@ def efficiency_board(con: duckdb.DuckDBPyConnection, season: int, week: int | No
     frame = frame.sort_values(["net_epa", "team"], ascending=[False, True]).reset_index(drop=True)
     frame.insert(0, "rank", frame.index + 1)
     for col in ("off_epa_per_play", "def_epa_per_play", "net_epa", "week_net_std"):
-        frame[col] = frame[col].round(3)
+        if col in frame.columns:
+            frame[col] = frame[col].round(3)
     cols = ["rank", "team", "weeks", "off_epa_per_play", "def_epa_per_play", "net_epa", "week_net_std"]
     return TableResult(frame[cols])
 
@@ -264,7 +201,7 @@ def live_odds_board(
     week: int,
     bookmaker: str,
 ) -> TableResult:
-    reason = missing_reason(con, "live_odds")
+    reason = missing_reason(con, "fact_game_line")
     if reason:
         return TableResult(pd.DataFrame(), reason)
     frame = con.execute(ODDS_SQL, [season, week, bookmaker]).df()
@@ -274,22 +211,16 @@ def live_odds_board(
 
 
 def latest_prediction_snapshot(con: duckdb.DuckDBPyConnection, season: int, week: int) -> TableResult:
-    reason = missing_reason(con, "game_predictions")
+    reason = missing_reason(con, "fact_game_prediction")
     if reason:
         return TableResult(pd.DataFrame(), reason)
     frame = con.execute(
         """
-        WITH latest AS (
-            SELECT MAX(predicted_at) AS predicted_at
-            FROM game_predictions
-            WHERE season = ? AND week = ?
-        )
         SELECT *
-        FROM game_predictions
+        FROM fact_game_prediction
         WHERE season = ? AND week = ?
-          AND predicted_at = (SELECT predicted_at FROM latest)
         """,
-        [season, week, season, week],
+        [season, week],
     ).df()
     if frame.empty:
         return TableResult(frame, "no_predictions")
@@ -319,7 +250,7 @@ def model_grades(
     season: int,
     week: int | None = None,
 ) -> TableResult:
-    reason = missing_reason(con, "prediction_grades")
+    reason = missing_reason(con, "fact_prediction_grade")
     if reason:
         return TableResult(pd.DataFrame(), reason)
     frame = con.execute(GRADES_SQL, [season, week, week]).df()
@@ -334,7 +265,7 @@ def historical_win_pct(
     min_season: int = 2010,
 ) -> TableResult:
     """Return seasonal win percentage for one or all teams."""
-    reason = missing_reason(con, "schedules")
+    reason = missing_reason(con, "dim_game")
     if reason:
         return TableResult(pd.DataFrame(), reason)
 
@@ -342,19 +273,19 @@ def historical_win_pct(
 
     sql = f"""
     WITH results AS (
-        SELECT 
+        SELECT
             season,
-            CASE 
+            CASE
                 WHEN home_score > away_score THEN home_team
                 WHEN away_score > home_score THEN away_team
-                ELSE NULL 
+                ELSE NULL
             END as winner,
-            CASE 
+            CASE
                 WHEN home_score < away_score THEN home_team
                 WHEN away_score < home_score THEN away_team
-                ELSE NULL 
+                ELSE NULL
             END as loser
-        FROM schedules
+        FROM dim_game
         WHERE season >= {min_season}
           AND game_type = 'REG'
           AND home_score IS NOT NULL
@@ -362,7 +293,7 @@ def historical_win_pct(
           {team_filter}
     ),
     season_record AS (
-        SELECT 
+        SELECT
             season,
             COUNT(CASE WHEN winner IS NOT NULL THEN 1 END) as wins,
             COUNT(CASE WHEN loser IS NOT NULL THEN 1 END) as losses,
@@ -370,7 +301,7 @@ def historical_win_pct(
         FROM results
         GROUP BY season
     )
-    SELECT 
+    SELECT
         season,
         wins,
         losses,

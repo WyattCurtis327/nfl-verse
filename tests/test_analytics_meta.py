@@ -9,7 +9,7 @@ from tests.warehouse import register_table
 def test_stats_season_is_latest_with_final_scores(mem):
     register_table(
         mem,
-        "schedules",
+        "dim_game",
         pd.DataFrame(
             [
                 {"season": 2025, "week": 18, "game_type": "REG", "home_score": 20, "away_score": 17},
@@ -24,7 +24,7 @@ def test_stats_season_is_latest_with_final_scores(mem):
 def test_board_season_week_uses_max_season_unplayed(mem):
     register_table(
         mem,
-        "schedules",
+        "dim_game",
         pd.DataFrame(
             [
                 {
@@ -63,23 +63,28 @@ def test_board_season_week_uses_max_season_unplayed(mem):
 def test_bookmakers_sorted(mem):
     register_table(
         mem,
-        "live_odds",
-        pd.DataFrame([{"bookmaker": "fanduel"}, {"bookmaker": "draftkings"}]),
+        "fact_game_line",
+        pd.DataFrame(
+            [
+                {"bookmaker": "fanduel", "line_source": "live"},
+                {"bookmaker": "draftkings", "line_source": "live"},
+            ]
+        ),
     )
     assert bookmakers(mem) == ["draftkings", "fanduel"]
 
 
 def test_view_inventory_missing_is_none(mem):
-    register_table(mem, "schedules", pd.DataFrame([{"season": 2025}]))
+    register_table(mem, "dim_game", pd.DataFrame([{"season": 2025}]))
     inv = view_inventory(mem)
-    assert inv["schedules"] == 1
-    assert inv["pbp"] is None
+    assert inv["dim_game"] == 1
+    assert inv["fact_play"] is None
 
 
 def test_warehouse_meta_shape(mem):
     register_table(
         mem,
-        "schedules",
+        "dim_game",
         pd.DataFrame(
             [
                 {
@@ -99,6 +104,6 @@ def test_warehouse_meta_shape(mem):
     assert meta["board_season"] == 2025
     assert meta["board_week"] is None
     assert meta["bookmakers"] == []
-    assert meta["views"]["schedules"] == 1
-    assert meta["views"]["pbp"] is None
+    assert meta["views"]["dim_game"] == 1
+    assert meta["views"]["fact_play"] is None
     assert set(meta["views"]) == set(WAREHOUSE_VIEWS)

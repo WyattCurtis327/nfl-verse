@@ -18,7 +18,7 @@ LEAGUE_BASE_TOTAL = 44.0
 
 
 def compute_team_epa_profiles(pbp: pd.DataFrame) -> pd.DataFrame:
-    """Per-team offensive and defensive EPA per play from PBP."""
+    """Per-team offensive and defensive EPA per scrimmage play from fact_play."""
     required = {"posteam", "defteam", "epa", "play_type"}
     if pbp.empty or not required.issubset(pbp.columns):
         return pd.DataFrame(
@@ -26,7 +26,12 @@ def compute_team_epa_profiles(pbp: pd.DataFrame) -> pd.DataFrame:
         )
 
     plays = pbp.copy()
-    plays["epa"] = pd.to_numeric(plays["epa"], errors="coerce").fillna(0.0)
+    if "is_scrimmage_play" in plays.columns:
+        plays = plays[plays["is_scrimmage_play"].fillna(False)]
+    else:
+        plays = plays[plays["play_type"].isin(["pass", "run"])]
+    plays["epa"] = pd.to_numeric(plays["epa"], errors="coerce")
+    plays = plays.dropna(subset=["epa"])
     offense = (
         plays.groupby("posteam", as_index=False)
         .agg(plays=("epa", "count"), off_epa_per_play=("epa", "mean"))

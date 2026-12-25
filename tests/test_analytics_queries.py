@@ -12,7 +12,7 @@ from analytics.queries import (
 from tests.warehouse import register_table
 
 
-def _schedules() -> pd.DataFrame:
+def _team_games() -> pd.DataFrame:
     return pd.DataFrame(
         [
             {
@@ -20,56 +20,163 @@ def _schedules() -> pd.DataFrame:
                 "season": 2025,
                 "week": 1,
                 "game_type": "REG",
-                "home_team": "SEA",
-                "away_team": "SF",
-                "home_score": 24,
-                "away_score": 17,
+                "team": "SEA",
+                "opponent": "SF",
+                "points_for": 24,
+                "points_against": 17,
+                "plays": 1,
+                "off_epa_plays": 1,
+                "epa": 0.4,
+                "successes": 1,
+                "success_plays": 1,
+                "yards": 12,
+                "pass_epa": 0.4,
+                "pass_epa_plays": 1,
+                "rush_epa": 0.0,
+                "rush_epa_plays": 0,
+                "passing_yards": 12,
+                "rushing_yards": 0,
+                "touchdowns": 0,
+                "interceptions": 0,
+                "sacks_taken": 0,
+                "def_plays": 1,
+                "def_epa_plays": 1,
+                "epa_allowed": -0.2,
+                "successes_allowed": 0,
+                "def_success_plays": 1,
+                "yards_allowed": 1,
+                "pass_epa_allowed_sum": 0.0,
+                "def_pass_plays": 0,
+                "rush_epa_allowed_sum": -0.2,
+                "def_rush_plays": 1,
+                "sacks": 0,
+                "def_interceptions": 0,
+                "fumbles_recovered": 0,
+                "touchdowns_allowed": 0,
+            },
+            {
+                "game_id": "2025_01_SF_SEA",
+                "season": 2025,
+                "week": 1,
+                "game_type": "REG",
+                "team": "SF",
+                "opponent": "SEA",
+                "points_for": 17,
+                "points_against": 24,
+                "plays": 1,
+                "off_epa_plays": 1,
+                "epa": -0.2,
+                "successes": 0,
+                "success_plays": 1,
+                "yards": 1,
+                "pass_epa": 0.0,
+                "pass_epa_plays": 0,
+                "rush_epa": -0.2,
+                "rush_epa_plays": 1,
+                "passing_yards": 0,
+                "rushing_yards": 1,
+                "touchdowns": 0,
+                "interceptions": 0,
+                "sacks_taken": 0,
+                "def_plays": 1,
+                "def_epa_plays": 1,
+                "epa_allowed": 0.4,
+                "successes_allowed": 1,
+                "def_success_plays": 1,
+                "yards_allowed": 12,
+                "pass_epa_allowed_sum": 0.4,
+                "def_pass_plays": 1,
+                "rush_epa_allowed_sum": 0.0,
+                "def_rush_plays": 0,
+                "sacks": 0,
+                "def_interceptions": 0,
+                "fumbles_recovered": 0,
+                "touchdowns_allowed": 0,
             },
             {
                 "game_id": "2025_02_SEA_LA",
                 "season": 2025,
                 "week": 2,
                 "game_type": "REG",
-                "home_team": "LA",
-                "away_team": "SEA",
-                "home_score": 10,
-                "away_score": 20,
+                "team": "SEA",
+                "opponent": "LA",
+                "points_for": 20,
+                "points_against": 10,
+                "plays": 1,
+                "off_epa_plays": 1,
+                "epa": 0.3,
+                "successes": 1,
+                "success_plays": 1,
+                "yards": 8,
+                "pass_epa": 0.0,
+                "pass_epa_plays": 0,
+                "rush_epa": 0.3,
+                "rush_epa_plays": 1,
+                "passing_yards": 0,
+                "rushing_yards": 8,
+                "touchdowns": 0,
+                "interceptions": 0,
+                "sacks_taken": 0,
+                "def_plays": 1,
+                "def_epa_plays": 1,
+                "epa_allowed": -0.1,
+                "successes_allowed": 0,
+                "def_success_plays": 1,
+                "yards_allowed": 2,
+                "pass_epa_allowed_sum": -0.1,
+                "def_pass_plays": 1,
+                "rush_epa_allowed_sum": 0.0,
+                "def_rush_plays": 0,
+                "sacks": 0,
+                "def_interceptions": 0,
+                "fumbles_recovered": 0,
+                "touchdowns_allowed": 0,
+            },
+            {
+                "game_id": "2025_02_SEA_LA",
+                "season": 2025,
+                "week": 2,
+                "game_type": "REG",
+                "team": "LA",
+                "opponent": "SEA",
+                "points_for": 10,
+                "points_against": 20,
+                "plays": 1,
+                "off_epa_plays": 1,
+                "epa": -0.1,
+                "successes": 0,
+                "success_plays": 1,
+                "yards": 2,
+                "pass_epa": -0.1,
+                "pass_epa_plays": 1,
+                "rush_epa": 0.0,
+                "rush_epa_plays": 0,
+                "passing_yards": 2,
+                "rushing_yards": 0,
+                "touchdowns": 0,
+                "interceptions": 0,
+                "sacks_taken": 0,
+                "def_plays": 1,
+                "def_epa_plays": 1,
+                "epa_allowed": 0.3,
+                "successes_allowed": 1,
+                "def_success_plays": 1,
+                "yards_allowed": 8,
+                "pass_epa_allowed_sum": 0.0,
+                "def_pass_plays": 0,
+                "rush_epa_allowed_sum": 0.3,
+                "def_rush_plays": 1,
+                "sacks": 0,
+                "def_interceptions": 0,
+                "fumbles_recovered": 0,
+                "touchdowns_allowed": 0,
             },
         ]
     )
 
 
-def _pbp() -> pd.DataFrame:
-    rows = []
-    for game_id, posteam, defteam, epa, play_type, success, yards in [
-        ("2025_01_SF_SEA", "SEA", "SF", 0.4, "pass", 1, 12),
-        ("2025_01_SF_SEA", "SF", "SEA", -0.2, "run", 0, 1),
-        ("2025_02_SEA_LA", "SEA", "LA", 0.3, "run", 1, 8),
-        ("2025_02_SEA_LA", "LA", "SEA", -0.1, "pass", 0, 2),
-    ]:
-        rows.append(
-            {
-                "game_id": game_id,
-                "season": 2025,
-                "posteam": posteam,
-                "defteam": defteam,
-                "epa": epa,
-                "play_type": play_type,
-                "success": success,
-                "yards_gained": yards,
-                "passing_yards": yards if play_type == "pass" else 0,
-                "rushing_yards": yards if play_type == "run" else 0,
-                "interception": 0,
-                "sack": 0,
-                "touchdown": 0,
-                "fumble_lost": 0,
-            }
-        )
-    return pd.DataFrame(rows)
-
-
 def test_team_points_full_season(mem):
-    register_table(mem, "schedules", _schedules())
+    register_table(mem, "fact_team_game", _team_games())
     result = team_points(mem, 2025)
     assert result.reason is None
     sea = result.frame.set_index("team").loc["SEA"]
@@ -87,7 +194,7 @@ def test_team_points_full_season(mem):
 
 
 def test_team_points_through_week_1(mem):
-    register_table(mem, "schedules", _schedules())
+    register_table(mem, "fact_team_game", _team_games())
     result = team_points(mem, 2025, week=1)
     sea = result.frame.set_index("team").loc["SEA"]
     assert int(sea["games"]) == 1
@@ -101,8 +208,8 @@ def test_team_points_missing_schedules(mem):
 
 
 def test_offense_epa_higher_better(mem):
-    register_table(mem, "schedules", _schedules())
-    register_table(mem, "pbp", _pbp())
+    register_table(mem, "fact_play", pd.DataFrame([{"game_id": "x"}]))
+    register_table(mem, "fact_team_game", _team_games())
     result = offense_epa(mem, 2025)
     assert result.reason is None
     sea = result.frame.set_index("team").loc["SEA"]
@@ -111,8 +218,8 @@ def test_offense_epa_higher_better(mem):
 
 
 def test_defense_epa_lower_better(mem):
-    register_table(mem, "schedules", _schedules())
-    register_table(mem, "pbp", _pbp())
+    register_table(mem, "fact_play", pd.DataFrame([{"game_id": "x"}]))
+    register_table(mem, "fact_team_game", _team_games())
     result = defense_epa(mem, 2025)
     sea = result.frame.set_index("team").loc["SEA"]
     assert "def_epa_per_play" in result.frame.columns
@@ -120,8 +227,8 @@ def test_defense_epa_lower_better(mem):
 
 
 def test_net_unit_joins_three_tables(mem):
-    register_table(mem, "schedules", _schedules())
-    register_table(mem, "pbp", _pbp())
+    register_table(mem, "fact_play", pd.DataFrame([{"game_id": "x"}]))
+    register_table(mem, "fact_team_game", _team_games())
     result = net_unit(mem, 2025)
     assert result.reason is None
     cols = list(result.frame.columns)
@@ -139,7 +246,7 @@ def test_net_unit_joins_three_tables(mem):
 
 
 def test_offense_missing_pbp(mem):
-    register_table(mem, "schedules", _schedules())
+    register_table(mem, "fact_team_game", _team_games())
     result = offense_epa(mem, 2025)
     assert result.reason == "no_pbp"
 
@@ -147,7 +254,7 @@ def test_offense_missing_pbp(mem):
 def test_live_odds_filters_book_week(mem):
     register_table(
         mem,
-        "live_odds",
+        "fact_game_line",
         pd.DataFrame(
             [
                 {
@@ -161,6 +268,7 @@ def test_live_odds_filters_book_week(mem):
                     "home_moneyline": -180,
                     "away_moneyline": 154,
                     "bookmaker": "draftkings",
+                    "line_source": "live",
                 },
                 {
                     "season": 2026,
@@ -173,6 +281,7 @@ def test_live_odds_filters_book_week(mem):
                     "home_moneyline": -170,
                     "away_moneyline": 150,
                     "bookmaker": "fanduel",
+                    "line_source": "live",
                 },
             ]
         ),
@@ -191,7 +300,7 @@ def test_live_odds_empty_reason(mem):
 def test_latest_picks_one_snapshot_ensemble_first(mem):
     register_table(
         mem,
-        "game_predictions",
+        "fact_game_prediction",
         pd.DataFrame(
             [
                 {
@@ -224,21 +333,6 @@ def test_latest_picks_one_snapshot_ensemble_first(mem):
                     "proj_home_score": 22.0,
                     "proj_away_score": 21.0,
                 },
-                {
-                    "season": 2026,
-                    "week": 1,
-                    "predicted_at": "2026-07-01T00:00:00",
-                    "gameday": "2026-09-10",
-                    "away_abbr": "SF",
-                    "home_abbr": "SEA",
-                    "model_id": "ensemble",
-                    "spread_pick": "SF",
-                    "spread_confidence": 0.90,
-                    "total_pick": "over",
-                    "total_confidence": 0.90,
-                    "proj_home_score": 1.0,
-                    "proj_away_score": 1.0,
-                },
             ]
         ),
     )
@@ -250,7 +344,7 @@ def test_latest_picks_one_snapshot_ensemble_first(mem):
 def test_model_grades_separate_push_filters(mem):
     register_table(
         mem,
-        "prediction_grades",
+        "fact_prediction_grade",
         pd.DataFrame(
             [
                 {

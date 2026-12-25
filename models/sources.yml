@@ -37,10 +37,10 @@ sources:
         config:
           external_location: "read_parquet('{{ var('data_dir') }}/nfelo/nfelo_games.parquet')"
       - name: game_predictions
-        description: Live pick rows from predict.py.
+        description: Live pick rows from weekly.predict.
         config:
-          external_location: "read_parquet('{{ var('data_dir') }}/predictions/game_predictions.parquet')"
+          external_location: "read_parquet('{{ var('data_dir') }}/board/game_predictions.parquet')"
       - name: prediction_grades
-        description: ATS and total grades from grade.py.
+        description: ATS and total grades from weekly.grade.
         config:
-          external_location: "read_parquet('{{ var('data_dir') }}/predictions/prediction_grades.parquet')"
+          external_location: "read_parquet('{{ var('data_dir') }}/board/prediction_grades.parquet')"

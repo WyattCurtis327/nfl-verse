@@ -2,7 +2,7 @@
 
 First run prints an authorize URL. Open it, allow the app, then rerun:
 
-    python yahoo_auth.py --code THE_CODE
+    python -m fantasy.yahoo --code THE_CODE
 """
 
 from __future__ import annotations
@@ -16,6 +16,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
 
 from common import ROOT, load_project_env
 
@@ -96,7 +100,9 @@ def fantasy_get(path: str, access_token: str) -> dict:
 
 def load_token() -> dict:
     if not TOKEN_PATH.exists():
-        raise SystemExit("No token yet. Run python yahoo_auth.py, then python yahoo_auth.py --code ...")
+        raise SystemExit(
+            "No token yet. Run python -m fantasy.yahoo, then python -m fantasy.yahoo --code ..."
+        )
     return json.loads(TOKEN_PATH.read_text(encoding="utf-8"))
 
 
@@ -120,7 +126,7 @@ def main() -> int:
         print("The page may fail to load; that is fine. Copy the `code` query param.")
         print()
         print("Then run:")
-        print(f"  python yahoo_auth.py --code PASTE_CODE_HERE")
+        print("  python -m fantasy.yahoo --code PASTE_CODE_HERE")
         print()
         print(f"If Yahoo says redirect_uri mismatch, check the app's Redirect URI and rerun with --redirect.")
         return 0

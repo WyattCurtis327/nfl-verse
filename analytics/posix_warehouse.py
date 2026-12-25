@@ -2,8 +2,4 @@
 
 from __future__ import annotations
 
-from analytics.dbt_run import (  # noqa: F401
-    BASE_VIEWS,
-    DASHBOARD_VIEWS,
-    setup_warehouse,
-)
+from analytics.dbt_run import GOLD_TABLES, setup_warehouse  # noqa: F401

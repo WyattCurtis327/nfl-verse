@@ -47,7 +47,7 @@ services:
       WAREHOUSE_DIR: /warehouse
       SUPERSET_DUCKDB: /app/superset_home/nflverse.duckdb
     volumes:
-      - ../data:/warehouse:ro
+      - ../data/landing:/warehouse:ro
       - superset_home:/app/superset_home
     depends_on:
       db:
@@ -74,7 +74,7 @@ services:
     ports:
       - "127.0.0.1:8088:8088"
     volumes:
-      - ../data:/warehouse:ro
+      - ../data/landing:/warehouse:ro
       - superset_home:/app/superset_home
     depends_on:
       db:

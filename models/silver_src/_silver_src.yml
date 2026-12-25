@@ -1,0 +1,121 @@
+version: 2
+
+models:
+  - name: slv_nflverse_pbp
+    description: Play-by-play landed from nflverse parquet, every column kept.
+    columns:
+      - name: game_id
+        description: nflverse game identifier.
+      - name: meta_source_system_code
+        description: Source system code (nfl).
+      - name: meta_source_table
+        description: Landed table name.
+      - name: meta_load_ts
+        description: Timestamp of this dbt run. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+  - name: slv_nflverse_schedules
+    description: Games, scores, and venues landed from nflverse parquet.
+    columns:
+      - name: game_id
+        description: nflverse game identifier.
+        tests:
+          - not_null
+      - name: meta_source_system_code
+        description: Source system code (nfl).
+      - name: meta_source_table
+        description: Landed table name.
+      - name: meta_load_ts
+        description: Timestamp of this dbt run. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+  - name: slv_nflverse_rosters
+    description: Season roster snapshots landed from nflverse parquet.
+    columns:
+      - name: gsis_id
+        description: Player GSIS identifier.
+      - name: meta_source_system_code
+        description: Source system code (nfl).
+      - name: meta_source_table
+        description: Landed table name.
+      - name: meta_load_ts
+        description: Timestamp of this dbt run. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+  - name: slv_nflverse_closing_lines
+    description: Historical spread, total, and moneyline landed from nflverse.
+    columns:
+      - name: meta_source_system_code
+        description: Source system code (nfl).
+      - name: meta_source_table
+        description: Landed table name.
+      - name: meta_load_ts
+        description: Timestamp of this dbt run. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+  - name: slv_odds_api_live_odds
+    description: Current lines, one row per game and book.
+    columns:
+      - name: meta_source_system_code
+        description: Source system code (odds).
+      - name: meta_source_table
+        description: Landed table name.
+      - name: meta_load_ts
+        description: Timestamp of this dbt run. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+  - name: slv_odds_api_live_lines
+    description: Long-format spreads, totals, and moneylines.
+    columns:
+      - name: meta_source_system_code
+        description: Source system code (odds).
+      - name: meta_source_table
+        description: Landed table name.
+      - name: meta_load_ts
+        description: Timestamp of this dbt run. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+  - name: slv_nfelo_ratings
+    description: nfelo team power ratings.
+    columns:
+      - name: meta_source_system_code
+        description: Source system code (nfelo).
+      - name: meta_source_table
+        description: Landed table name.
+      - name: meta_load_ts
+        description: Timestamp of this dbt run. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+  - name: slv_nfelo_games
+    description: nfelo per-game lines.
+    columns:
+      - name: meta_source_system_code
+        description: Source system code (nfelo).
+      - name: meta_source_table
+        description: Landed table name.
+      - name: meta_load_ts
+        description: Timestamp of this dbt run. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+  - name: slv_model_game_predictions
+    description: Live pick rows from weekly.predict.
+    columns:
+      - name: meta_source_system_code
+        description: Source system code (model).
+      - name: meta_source_table
+        description: Landed table name.
+      - name: meta_load_ts
+        description: Timestamp of this dbt run. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+  - name: slv_model_prediction_grades
+    description: ATS and total grades from weekly.grade.
+    columns:
+      - name: meta_source_system_code
+        description: Source system code (model).
+      - name: meta_source_table
+        description: Landed table name.
+      - name: meta_load_ts
+        description: Timestamp of this dbt run. Incremental jobs can filter on this date.
+        tests:
+          - not_null

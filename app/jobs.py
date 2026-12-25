@@ -8,17 +8,16 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from typing import Callable
 
-from common import DATA_DIR, ROOT
+from common import JOB_DIR, ROOT
 
-JOB_DIR = DATA_DIR / "jobs"
 STATUS_PATH = JOB_DIR / "current.json"
 LOG_PATH = JOB_DIR / "current.log"
 
 ACTIONS = {
-    "update": ["update.py"],
-    "predict": ["predict.py"],
-    "grade": ["grade.py"],
-    "rebuild": ["setup_duckdb.py"],
+    "update": "weekly.update",
+    "predict": "weekly.predict",
+    "grade": "weekly.grade",
+    "rebuild": "weekly.setup_duckdb",
 }
 
 
@@ -67,7 +66,7 @@ def _persist(state: JobState) -> None:
 def _argv(action: str, season: int | None, week: int | None) -> list[str]:
     if action not in ACTIONS:
         raise ValueError(f"unknown action {action}")
-    cmd = [sys.executable, str(ROOT / ACTIONS[action][0])]
+    cmd = [sys.executable, "-m", ACTIONS[action]]
     if action == "predict" and week is not None:
         cmd.extend(["--week", str(week)])
     if action == "grade":

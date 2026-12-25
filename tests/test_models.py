@@ -89,6 +89,21 @@ def test_compute_team_epa_profiles():
     assert len(profiles) >= 4
 
 
+def test_compute_team_epa_profiles_ignores_non_scrimmage_and_null_epa():
+    base = _sample_pbp().copy()
+    base["is_scrimmage_play"] = base["play_type"].isin(["pass", "run"])
+    punt = base.iloc[[0]].copy()
+    punt["play_type"] = "punt"
+    punt["epa"] = 9.0
+    punt["is_scrimmage_play"] = False
+    null_epa = base.iloc[[0]].copy()
+    null_epa["epa"] = None
+    mixed = pd.concat([base, punt, null_epa], ignore_index=True)
+    profiles = compute_team_epa_profiles(mixed).sort_values("team").reset_index(drop=True)
+    baseline = compute_team_epa_profiles(base).sort_values("team").reset_index(drop=True)
+    pd.testing.assert_frame_equal(profiles, baseline)
+
+
 def test_shrink_team_profiles_pulls_toward_league_mean():
     profiles = compute_team_scoring_profiles(_sample_pbp())
     shrunk = shrink_profiles(profiles, prior_games=4.0)

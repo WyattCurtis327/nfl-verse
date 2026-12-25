@@ -4,6 +4,11 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
 
 from predictions.simulation import (
     filter_schedule_game_types,
@@ -26,9 +31,9 @@ def main() -> int:
 
     ctx = load_context()
     if ctx["predictions"].empty:
-        raise SystemExit("No predictions found. Run python predict.py first.")
+        raise SystemExit("No predictions found. Run python -m weekly.predict first.")
 
-    schedule = prepare_schedule_for_grading(filter_schedule_game_types(ctx["schedules"]))
+    schedule = prepare_schedule_for_grading(filter_schedule_game_types(ctx["dim_game"]))
     preds = ctx["predictions"].copy()
 
     if args.season is not None:

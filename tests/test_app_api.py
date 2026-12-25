@@ -12,7 +12,7 @@ from tests.warehouse import register_table
 def client(mem):
     register_table(
         mem,
-        "schedules",
+        "dim_game",
         pd.DataFrame(
             [
                 {

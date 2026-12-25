@@ -2,20 +2,32 @@
 
 from __future__ import annotations
 
+import csv
 import json
 import os
 import urllib.error
 import urllib.parse
 import urllib.request
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
-PBP_DIR = DATA_DIR / "pbp"
-SCHEDULES_DIR = DATA_DIR / "schedules"
-ROSTERS_DIR = DATA_DIR / "rosters"
-ODDS_DIR = DATA_DIR / "odds"
-DB_PATH = DATA_DIR / "nflverse.duckdb"
+LANDING_DIR = DATA_DIR / "landing"
+WAREHOUSE_DIR = DATA_DIR / "warehouse"
+JOB_DIR = DATA_DIR / "jobs"
+ARTIFACTS_DIR = ROOT / "artifacts"
+RUNS_DIR = ARTIFACTS_DIR / "runs"
+WALKFORWARD_DIR = ARTIFACTS_DIR / "walkforward"
+FANTASY_ARTIFACTS_DIR = ARTIFACTS_DIR / "fantasy"
+FANTASY_SETTINGS_DIR = ROOT / "fantasy" / "settings"
+PBP_DIR = LANDING_DIR / "pbp"
+SCHEDULES_DIR = LANDING_DIR / "schedules"
+ROSTERS_DIR = LANDING_DIR / "rosters"
+ODDS_DIR = LANDING_DIR / "odds"
+NFELO_DIR = LANDING_DIR / "nfelo"
+BOARD_DIR = LANDING_DIR / "board"
+DB_PATH = WAREHOUSE_DIR / "nflverse.duckdb"
 
 USER_AGENT = "nfl-verse-analytics/1.0"
 RETRIES = 3
@@ -70,9 +82,35 @@ TEAM_NAME_TO_ABBR: dict[str, str] = {
     "Washington Football Team": "WAS",
     "Washington Redskins": "WAS",
     "Oakland Raiders": "LV",
+    "Los Angeles Raiders": "LV",
     "San Diego Chargers": "LAC",
     "St. Louis Rams": "LA",
+    "Phoenix Cardinals": "ARI",
+    "St. Louis Cardinals": "ARI",
 }
+
+
+@lru_cache(maxsize=1)
+def team_source_to_key() -> dict[str, str]:
+    """Legacy and current source abbreviations mapped onto the current franchise key."""
+    path = ROOT / "seeds" / "silver_udm" / "slv_seed_ref_team_map.csv"
+    mapping: dict[str, str] = {}
+    with path.open(encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            source = (row.get("source_team") or "").strip().upper()
+            key = (row.get("team_key") or "").strip().upper()
+            if source and key:
+                mapping[source] = key
+    return mapping
+
+
+def current_team_key(team: str | None) -> str | None:
+    if not team:
+        return None
+    code = str(team).strip().upper()
+    if not code:
+        return None
+    return team_source_to_key().get(code, code)
 
 
 def load_dotenv(path: Path) -> None:
@@ -108,9 +146,9 @@ def to_abbr(team_name: str) -> str | None:
         return None
     if team_name in TEAM_NAME_TO_ABBR:
         return TEAM_NAME_TO_ABBR[team_name]
-    upper = team_name.upper().strip()
-    if upper in set(TEAM_NAME_TO_ABBR.values()):
-        return upper
+    mapped = current_team_key(team_name)
+    if mapped and mapped in set(TEAM_NAME_TO_ABBR.values()):
+        return mapped
     return None
 
 

@@ -33,7 +33,7 @@ def post(body):
 
 charts = get("http://127.0.0.1:8088/api/v1/dashboard/nfl-teams/charts")["result"]
 dataset = get("http://127.0.0.1:8088/api/v1/dataset/5")["result"]
-print("weekly_net", [column["column_name"] for column in dataset["columns"]])
+print("sem_team_week", [column["column_name"] for column in dataset["columns"]])
 for chart in charts:
     full = get(f"http://127.0.0.1:8088/api/v1/chart/{chart['id']}")["result"]
     params = json.loads(full["params"])

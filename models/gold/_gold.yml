@@ -1,0 +1,1175 @@
+version: 2
+
+models:
+  - name: dim_team
+    description: One row per franchise. team_key is the current abbreviation.
+    columns:
+      - name: team_key
+        description: Current franchise abbreviation.
+        tests: [not_null, unique]
+      - name: team_name
+        description: Franchise display name.
+      - name: conference
+        description: AFC or NFC.
+      - name: division
+        description: East, North, South, or West.
+      - name: meta_source_system_code
+        description: Source system code propagated from the team hub.
+      - name: meta_source_table
+        description: Source table or model that produced the row.
+      - name: meta_load_ts
+        description: Latest source load timestamp on the row. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: dim_player
+    description: One row per GSIS player. current_team is the latest roster snapshot.
+    semantic_model:
+      enabled: "{{ var('has_rosters', false) }}"
+    columns:
+      - name: player_id
+        description: GSIS player identifier.
+        entity: {type: primary, name: gsis_player}
+        tests: [not_null, unique]
+      - name: full_name
+        description: Roster display name.
+        dimension: {type: categorical}
+      - name: position
+        description: Roster position.
+        dimension: {type: categorical}
+      - name: current_team
+        description: Current franchise key from the latest roster snapshot.
+        dimension: {type: categorical}
+      - name: current_team_key
+        description: Current franchise key for current_team.
+        dimension: {type: categorical}
+      - name: meta_source_system_code
+        description: Source system code propagated from the player hub.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Latest roster load timestamp for this player. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: dim_player_season
+    description: Roster snapshot rows, one player per season (and week when the source repeats).
+    columns:
+      - name: gsis_id
+        description: GSIS player identifier.
+        tests: [not_null]
+      - name: season
+        description: Roster season.
+      - name: full_name
+        description: Roster display name.
+      - name: team
+        description: Team abbreviation on this snapshot.
+      - name: team_key
+        description: Current franchise key for team.
+      - name: position
+        description: Roster position.
+      - name: status
+        description: Roster status when present.
+      - name: meta_source_system_code
+        description: Source system code propagated from the roster spoke.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Roster load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: dim_game
+    description: One row per game with home and away franchise keys.
+    semantic_model:
+      enabled: "{{ var('has_schedules', false) }}"
+    agg_time_dimension: metric_date
+    columns:
+      - name: game_id
+        description: nflverse game identifier.
+        entity: {type: primary, name: game}
+        tests: [not_null, unique]
+      - name: season
+        description: NFL season year.
+        dimension: {type: categorical}
+      - name: week
+        description: Season week number.
+      - name: game_type
+        description: REG, playoff round, PRE, or POST.
+        dimension: {type: categorical}
+      - name: home_team
+        description: Home team source abbreviation.
+        dimension: {type: categorical}
+      - name: away_team
+        description: Away team source abbreviation.
+        dimension: {type: categorical}
+      - name: home_score
+        description: Final home score when complete.
+      - name: away_score
+        description: Final away score when complete.
+      - name: metric_date
+        description: Game date from gameday when present, otherwise a week-based fallback.
+        granularity: day
+        dimension: {type: time}
+      - name: meta_source_system_code
+        description: Source system code propagated from the game hub.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Schedule load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+    derived_semantics:
+      dimensions:
+        - name: game_week
+          type: categorical
+          expr: week
+    metrics:
+      - name: games
+        config:
+          enabled: "{{ var('has_schedules', false) }}"
+        type: simple
+        label: Games
+        agg: count
+        expr: 1
+      - name: home_points
+        config:
+          enabled: "{{ var('has_schedules', false) }}"
+        type: simple
+        agg: sum
+        expr: home_score
+      - name: away_points
+        config:
+          enabled: "{{ var('has_schedules', false) }}"
+        type: simple
+        agg: sum
+        expr: away_score
+
+  - name: dim_date
+    description: Daily dates covering nflverse seasons, required by MetricFlow.
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        description: Calendar date.
+        granularity: day
+        tests: [not_null, unique]
+      - name: calendar_year
+        description: Year of date_day.
+      - name: calendar_month
+        description: Month of date_day.
+      - name: calendar_day
+        description: Day of month.
+      - name: meta_source_system_code
+        description: sudm for generated calendar rows.
+      - name: meta_source_table
+        description: calendar.
+      - name: meta_load_ts
+        description: Timestamp of the calendar table build. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: fact_play
+    description: One row per play, with is_scrimmage_play for pass and run.
+    columns:
+      - name: game_id
+        description: nflverse game identifier.
+      - name: is_scrimmage_play
+        description: True when play_type is pass or run.
+      - name: meta_source_system_code
+        description: Source system code propagated from the play spoke.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Play load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: fact_game_result
+    description: Completed games with final scores.
+    columns:
+      - name: game_id
+        description: nflverse game identifier.
+        tests: [not_null, unique]
+      - name: home_score
+        description: Final home score.
+      - name: away_score
+        description: Final away score.
+      - name: meta_source_system_code
+        description: Source system code propagated from the game hub.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Schedule load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: fact_team_game
+    description: >
+      One row per team per scored game. Points plus scrimmage EPA when play-by-play exists.
+      Higher off_epa_per_play is better. Lower def_epa_per_play is better.
+      Across games recompute SUM(epa) / SUM(off_epa_plays).
+    semantic_model:
+      enabled: "{{ var('has_schedules', false) }}"
+    agg_time_dimension: metric_date
+    columns:
+      - name: game_id
+        description: nflverse game identifier.
+        entity: {type: foreign, name: game}
+        tests: [not_null]
+      - name: team
+        description: Source team abbreviation for this row.
+        entity: {type: foreign, name: team}
+        tests: [not_null]
+      - name: metric_date
+        description: Game date used as the time dimension.
+        granularity: day
+        dimension: {type: time}
+      - name: season
+        description: NFL season year.
+        dimension: {type: categorical}
+      - name: game_type
+        description: REG, playoff round, PRE, or POST.
+        dimension: {type: categorical}
+      - name: opponent
+        description: Opponent source abbreviation.
+        dimension: {type: categorical}
+      - name: team_key
+        description: Franchise key.
+      - name: points_for
+        description: Points scored.
+      - name: points_against
+        description: Points allowed.
+      - name: off_epa_per_play
+        description: Offensive EPA per scrimmage play. Higher is better.
+      - name: def_epa_per_play
+        description: EPA allowed per scrimmage play. Lower is better.
+      - name: net_epa
+        description: off_epa_per_play minus def_epa_per_play.
+      - name: meta_source_system_code
+        description: Source system code propagated from the score spoke.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Latest score, offense, or defense load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+    derived_semantics:
+      entities:
+        - name: team_game
+          type: primary
+          expr: game_id || '_' || team
+      dimensions:
+        - name: game_week
+          type: categorical
+          expr: week
+    metrics:
+      - name: off_games
+        type: simple
+        label: Offensive games
+        agg: count
+        expr: 1
+      - name: off_plays
+        type: simple
+        label: Offensive plays
+        agg: sum
+        expr: plays
+      - name: off_epa
+        type: simple
+        label: Offensive EPA
+        agg: sum
+        expr: epa
+      - name: off_epa_plays
+        type: simple
+        label: Offensive EPA plays
+        agg: sum
+        expr: off_epa_plays
+      - name: off_epa_per_play
+        type: ratio
+        label: Offensive EPA per play
+        description: Higher is better. Play-weighted, not an average of game rates.
+        numerator: off_epa
+        denominator: off_epa_plays
+      - name: pass_epa
+        type: simple
+        agg: sum
+        expr: pass_epa
+      - name: pass_epa_plays
+        type: simple
+        agg: sum
+        expr: pass_epa_plays
+      - name: pass_epa_per_play
+        type: ratio
+        label: Pass EPA per play
+        numerator: pass_epa
+        denominator: pass_epa_plays
+      - name: rush_epa
+        type: simple
+        agg: sum
+        expr: rush_epa
+      - name: rush_epa_plays
+        type: simple
+        agg: sum
+        expr: rush_epa_plays
+      - name: rush_epa_per_play
+        type: ratio
+        label: Rush EPA per play
+        numerator: rush_epa
+        denominator: rush_epa_plays
+      - name: successes
+        type: simple
+        agg: sum
+        expr: successes
+      - name: success_plays
+        type: simple
+        agg: sum
+        expr: success_plays
+      - name: success_rate
+        type: ratio
+        label: Success rate
+        numerator: successes
+        denominator: success_plays
+      - name: yards
+        type: simple
+        agg: sum
+        expr: yards
+      - name: yards_per_play
+        type: ratio
+        label: Yards per play
+        numerator: yards
+        denominator: off_plays
+      - name: passing_yards
+        type: simple
+        agg: sum
+        expr: passing_yards
+      - name: rushing_yards
+        type: simple
+        agg: sum
+        expr: rushing_yards
+      - name: touchdowns
+        type: simple
+        agg: sum
+        expr: touchdowns
+      - name: interceptions_thrown
+        type: simple
+        agg: sum
+        expr: interceptions
+      - name: sacks_taken
+        type: simple
+        agg: sum
+        expr: sacks_taken
+      - name: def_plays
+        type: simple
+        agg: sum
+        expr: def_plays
+      - name: def_epa_allowed
+        type: simple
+        agg: sum
+        expr: epa_allowed
+      - name: def_epa_plays
+        type: simple
+        agg: sum
+        expr: def_epa_plays
+      - name: def_epa_per_play
+        type: ratio
+        label: Defensive EPA per play
+        description: Lower is better. Play-weighted, not an average of game rates.
+        numerator: def_epa_allowed
+        denominator: def_epa_plays
+      - name: pass_epa_allowed_sum
+        type: simple
+        agg: sum
+        expr: pass_epa_allowed_sum
+      - name: def_pass_plays
+        type: simple
+        agg: sum
+        expr: def_pass_plays
+      - name: pass_epa_allowed
+        type: ratio
+        numerator: pass_epa_allowed_sum
+        denominator: def_pass_plays
+      - name: rush_epa_allowed_sum
+        type: simple
+        agg: sum
+        expr: rush_epa_allowed_sum
+      - name: def_rush_plays
+        type: simple
+        agg: sum
+        expr: def_rush_plays
+      - name: rush_epa_allowed
+        type: ratio
+        numerator: rush_epa_allowed_sum
+        denominator: def_rush_plays
+      - name: successes_allowed
+        type: simple
+        agg: sum
+        expr: successes_allowed
+      - name: def_success_plays
+        type: simple
+        agg: sum
+        expr: def_success_plays
+      - name: success_rate_allowed
+        type: ratio
+        numerator: successes_allowed
+        denominator: def_success_plays
+      - name: yards_allowed
+        type: simple
+        agg: sum
+        expr: yards_allowed
+      - name: yards_per_play_allowed
+        type: ratio
+        numerator: yards_allowed
+        denominator: def_plays
+      - name: sacks
+        type: simple
+        agg: sum
+        expr: sacks
+      - name: def_interceptions
+        type: simple
+        agg: sum
+        expr: def_interceptions
+      - name: fumbles_recovered
+        type: simple
+        agg: sum
+        expr: fumbles_recovered
+      - name: touchdowns_allowed
+        type: simple
+        agg: sum
+        expr: touchdowns_allowed
+      - name: net_epa
+        type: derived
+        label: Net EPA
+        description: Offensive EPA per play minus defensive EPA per play.
+        expr: off_epa_per_play - def_epa_per_play
+        input_metrics:
+          - name: off_epa_per_play
+          - name: def_epa_per_play
+      - name: scored_games
+        config:
+          enabled: "{{ var('has_schedules', false) }}"
+        type: simple
+        agg: count
+        expr: 1
+      - name: points_for
+        config:
+          enabled: "{{ var('has_schedules', false) }}"
+        type: simple
+        agg: sum
+        expr: points_for
+      - name: points_against
+        config:
+          enabled: "{{ var('has_schedules', false) }}"
+        type: simple
+        agg: sum
+        expr: points_against
+      - name: point_diff
+        config:
+          enabled: "{{ var('has_schedules', false) }}"
+        type: derived
+        label: Point differential
+        expr: points_for - points_against
+        input_metrics:
+          - name: points_for
+          - name: points_against
+      - name: ppg
+        config:
+          enabled: "{{ var('has_schedules', false) }}"
+        type: ratio
+        label: Points per game
+        numerator: points_for
+        denominator: scored_games
+      - name: papg
+        config:
+          enabled: "{{ var('has_schedules', false) }}"
+        type: ratio
+        label: Points against per game
+        numerator: points_against
+        denominator: scored_games
+      - name: wins
+        config:
+          enabled: "{{ var('has_schedules', false) }}"
+        type: simple
+        label: Wins
+        agg: sum
+        expr: case when points_for > points_against then 1 else 0 end
+      - name: losses
+        config:
+          enabled: "{{ var('has_schedules', false) }}"
+        type: simple
+        label: Losses
+        agg: sum
+        expr: case when points_for < points_against then 1 else 0 end
+      - name: ties
+        config:
+          enabled: "{{ var('has_schedules', false) }}"
+        type: simple
+        label: Ties
+        agg: sum
+        expr: case when points_for = points_against then 1 else 0 end
+      - name: win_pct
+        config:
+          enabled: "{{ var('has_schedules', false) }}"
+        type: ratio
+        label: Win percentage
+        numerator: wins
+        denominator: scored_games
+
+  - name: fact_player_game
+    description: >
+      Passing, rushing, receiving, tackles, pressure, and takeaways for one player in one game.
+      tackles is solo tackles plus tackles with an assist. assisted_tackles is the helper.
+    semantic_model:
+      enabled: "{{ var('has_pbp', false) and var('has_schedules', false) }}"
+    agg_time_dimension: metric_date
+    columns:
+      - name: game_id
+        description: nflverse game identifier.
+        entity: {type: foreign, name: game}
+      - name: team
+        description: Team abbreviation at game time.
+        entity: {type: foreign, name: team}
+      - name: player_id
+        description: GSIS player identifier.
+        entity: {type: foreign, name: gsis_player}
+      - name: metric_date
+        description: Game date used as the time dimension.
+        granularity: day
+        dimension: {type: time}
+      - name: season
+        description: NFL season year.
+        dimension: {type: categorical}
+      - name: game_type
+        description: REG, playoff round, PRE, or POST.
+        dimension: {type: categorical}
+      - name: opponent
+        description: Opponent source abbreviation.
+        dimension: {type: categorical}
+      - name: position
+        description: Roster position.
+        dimension: {type: categorical}
+      - name: tackles
+        description: Solo tackles plus tackles with an assist. Does not include assisted_tackles.
+      - name: assisted_tackles
+        description: Helper tackles, not a second full tackle.
+      - name: meta_source_system_code
+        description: Source system code propagated from the player-game spokes.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Latest offense or defense load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+    derived_semantics:
+      entities:
+        - name: player_game
+          type: primary
+          expr: game_id || '_' || team || '_' || player_id
+      dimensions:
+        - name: player
+          type: categorical
+          expr: coalesce(full_name, player_name)
+        - name: game_week
+          type: categorical
+          expr: week
+        - name: game_team
+          type: categorical
+          expr: team
+    metrics:
+      - name: player_off_games
+        type: simple
+        agg: count
+        expr: 1
+      - name: dropbacks
+        type: simple
+        agg: sum
+        expr: dropbacks
+      - name: attempts
+        type: simple
+        agg: sum
+        expr: attempts
+      - name: completions
+        type: simple
+        agg: sum
+        expr: completions
+      - name: completion_pct
+        type: ratio
+        numerator: completions
+        denominator: attempts
+      - name: player_passing_yards
+        type: simple
+        agg: sum
+        expr: passing_yards
+      - name: passing_tds
+        type: simple
+        agg: sum
+        expr: passing_tds
+      - name: passing_interceptions
+        type: simple
+        agg: sum
+        expr: passing_interceptions
+      - name: sacks_suffered
+        type: simple
+        agg: sum
+        expr: sacks_suffered
+      - name: passing_epa
+        type: simple
+        agg: sum
+        expr: passing_epa
+      - name: epa_per_dropback
+        type: ratio
+        label: EPA per dropback
+        numerator: passing_epa
+        denominator: dropbacks
+      - name: carries
+        type: simple
+        agg: sum
+        expr: carries
+      - name: player_rushing_yards
+        type: simple
+        agg: sum
+        expr: rushing_yards
+      - name: rushing_tds
+        type: simple
+        agg: sum
+        expr: rushing_tds
+      - name: yards_per_carry
+        type: ratio
+        numerator: player_rushing_yards
+        denominator: carries
+      - name: rushing_epa
+        type: simple
+        agg: sum
+        expr: rushing_epa
+      - name: epa_per_carry
+        type: ratio
+        numerator: rushing_epa
+        denominator: carries
+      - name: targets
+        type: simple
+        agg: sum
+        expr: targets
+      - name: receptions
+        type: simple
+        agg: sum
+        expr: receptions
+      - name: player_receiving_yards
+        type: simple
+        agg: sum
+        expr: receiving_yards
+      - name: receiving_tds
+        type: simple
+        agg: sum
+        expr: receiving_tds
+      - name: yards_per_target
+        type: ratio
+        numerator: player_receiving_yards
+        denominator: targets
+      - name: receiving_epa
+        type: simple
+        agg: sum
+        expr: receiving_epa
+      - name: epa_per_target
+        type: ratio
+        numerator: receiving_epa
+        denominator: targets
+      - name: fumbles_lost
+        type: simple
+        agg: sum
+        expr: fumbles_lost
+      - name: player_def_games
+        type: simple
+        agg: count
+        expr: 1
+      - name: tackles
+        type: simple
+        label: Tackles
+        description: Solo tackles plus tackles with an assist. Does not include assisted_tackles.
+        agg: sum
+        expr: tackles
+      - name: assisted_tackles
+        type: simple
+        agg: sum
+        expr: assisted_tackles
+      - name: tackles_for_loss
+        type: simple
+        agg: sum
+        expr: tackles_for_loss
+      - name: player_sacks
+        type: simple
+        agg: sum
+        expr: player_sacks
+      - name: qb_hits
+        type: simple
+        agg: sum
+        expr: qb_hits
+      - name: player_interceptions
+        type: simple
+        agg: sum
+        expr: player_interceptions
+      - name: passes_defended
+        type: simple
+        agg: sum
+        expr: passes_defended
+      - name: fumbles_forced
+        type: simple
+        agg: sum
+        expr: fumbles_forced
+      - name: player_fumbles_recovered
+        type: simple
+        agg: sum
+        expr: player_fumbles_recovered
+
+  - name: fact_team_season
+    description: >
+      One regular-season row per team. Rates are play-weighted
+      (SUM(epa) / SUM(epa_plays)), not averages of per-game rates.
+    semantic_model:
+      enabled: "{{ var('has_pbp', false) and var('has_schedules', false) }}"
+    agg_time_dimension: metric_date
+    columns:
+      - name: season
+        description: NFL season year.
+        dimension: {type: categorical}
+        tests: [not_null]
+      - name: team
+        description: Source team abbreviation.
+        entity: {type: foreign, name: team}
+        tests: [not_null]
+      - name: off_epa_per_play
+        description: Play-weighted offensive EPA per play.
+      - name: def_epa_per_play
+        description: Play-weighted EPA allowed per play.
+      - name: net_epa
+        description: off_epa_per_play minus def_epa_per_play.
+      - name: meta_source_system_code
+        description: Source system code propagated from the score spoke.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Latest score, offense, or defense load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+    derived_semantics:
+      entities:
+        - name: team_season
+          type: primary
+          expr: cast(season as varchar) || '_' || team
+      dimensions:
+        - name: metric_date
+          type: time
+          expr: make_date(cast(season as integer), 9, 1)
+    metrics:
+      - name: season_games
+        type: simple
+        agg: sum
+        expr: games
+      - name: season_wins
+        type: simple
+        agg: sum
+        expr: wins
+      - name: season_losses
+        type: simple
+        agg: sum
+        expr: losses
+      - name: season_ties
+        type: simple
+        agg: sum
+        expr: ties
+      - name: season_points_for
+        type: simple
+        agg: sum
+        expr: points_for
+      - name: season_points_against
+        type: simple
+        agg: sum
+        expr: points_against
+      - name: season_point_diff
+        type: simple
+        agg: sum
+        expr: point_diff
+      - name: season_takeaways
+        type: simple
+        agg: sum
+        expr: takeaways
+
+  - name: fact_team_week
+    description: Regular-season weekly play-weighted EPA rates by team.
+    semantic_model:
+      enabled: "{{ var('has_pbp', false) and var('has_schedules', false) }}"
+    agg_time_dimension: metric_date
+    columns:
+      - name: season
+        description: NFL season year.
+        dimension: {type: categorical}
+      - name: week
+        description: Season week number.
+      - name: team
+        description: Source team abbreviation.
+        entity: {type: foreign, name: team}
+      - name: net_epa
+        description: Weekly net EPA per play.
+      - name: week_label
+        description: Zero-padded week label.
+        dimension: {type: categorical}
+      - name: meta_source_system_code
+        description: Source system code propagated from the offense spoke.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Latest offense or defense load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+    derived_semantics:
+      entities:
+        - name: team_week
+          type: primary
+          expr: cast(season as varchar) || '_' || cast(week as varchar) || '_' || team
+      dimensions:
+        - name: game_week
+          type: categorical
+          expr: week
+        - name: metric_date
+          type: time
+          expr: make_date(cast(season as integer), 9, 1) + cast(week as integer) * 7
+    metrics:
+      - name: week_off_epa_per_play
+        type: simple
+        agg: average
+        expr: off_epa_per_play
+      - name: week_def_epa_per_play
+        type: simple
+        agg: average
+        expr: def_epa_per_play
+      - name: week_net_epa
+        type: simple
+        agg: average
+        expr: net_epa
+
+  - name: fact_team_game_net
+    description: Game-grain offense EPA, defense EPA allowed, and net EPA.
+    columns:
+      - name: game_id
+        description: nflverse game identifier.
+      - name: team
+        description: Source team abbreviation.
+      - name: net_epa
+        description: off_epa_per_play minus def_epa_per_play.
+      - name: meta_source_system_code
+        description: Source system code propagated from the offense spoke.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Latest offense or defense load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: fact_game_line
+    description: Live and closing lines. Filter line_source to live or closing.
+    semantic_model:
+      enabled: "{{ var('has_live_odds', false) or var('has_closing_lines', false) }}"
+    agg_time_dimension: metric_date
+    columns:
+      - name: line_source
+        description: live or closing.
+        dimension: {type: categorical}
+      - name: bookmaker
+        description: Sportsbook key when line_source is live.
+        dimension: {type: categorical}
+      - name: season
+        description: NFL season year.
+        dimension: {type: categorical}
+      - name: week
+        description: Season week number.
+      - name: home_team
+        description: Home team abbreviation.
+        dimension: {type: categorical}
+      - name: away_team
+        description: Away team abbreviation.
+        dimension: {type: categorical}
+      - name: game_id
+        description: nflverse game identifier when matched.
+        entity: {type: foreign, name: game}
+      - name: meta_source_system_code
+        description: Source system code propagated from the live or closing spoke.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Line load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+    derived_semantics:
+      entities:
+        - name: game_line
+          type: primary
+          expr: coalesce(game_id, odds_event_id) || '_' || coalesce(bookmaker, line_source) || '_' || line_source
+      dimensions:
+        - name: game_week
+          type: categorical
+          expr: week
+        - name: metric_date
+          type: time
+          expr: cast(gameday as date)
+    metrics:
+      - name: listed_games
+        config:
+          enabled: "{{ var('has_live_odds', false) or var('has_closing_lines', false) }}"
+        type: simple
+        agg: count_distinct
+        expr: coalesce(game_id, odds_event_id)
+      - name: avg_spread_line
+        config:
+          enabled: "{{ var('has_live_odds', false) or var('has_closing_lines', false) }}"
+        type: simple
+        agg: average
+        expr: spread_line
+      - name: avg_total_line
+        config:
+          enabled: "{{ var('has_live_odds', false) or var('has_closing_lines', false) }}"
+        type: simple
+        agg: average
+        expr: total_line
+
+  - name: fact_game_line_long
+    description: Long-format live spreads, totals, and moneylines.
+    columns:
+      - name: game_id
+        description: Game identifier when present.
+      - name: meta_source_system_code
+        description: Source system code propagated from the live-lines spoke.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Line load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: fact_game_prediction
+    description: Latest predict.py snapshot per season and week.
+    columns:
+      - name: model_id
+        description: Prediction model identifier.
+      - name: predicted_at
+        description: Snapshot timestamp.
+      - name: meta_source_system_code
+        description: Source system code propagated from the prediction snapshot spoke.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Prediction load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: fact_prediction_grade
+    description: ATS and total grades from weekly.grade.
+    semantic_model:
+      enabled: "{{ var('has_prediction_grades', false) }}"
+    agg_time_dimension: metric_date
+    columns:
+      - name: model_id
+        description: Graded model identifier.
+        dimension: {type: categorical}
+      - name: season
+        description: NFL season year.
+        dimension: {type: categorical}
+      - name: week
+        description: Season week number.
+      - name: game_id
+        description: nflverse game identifier.
+        entity: {type: foreign, name: game}
+      - name: grade_id
+        description: Grade row identifier.
+        entity: {type: primary, name: prediction_grade}
+      - name: meta_source_system_code
+        description: Source system code propagated from the grade spoke.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Grade load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+    derived_semantics:
+      dimensions:
+        - name: game_week
+          type: categorical
+          expr: week
+        - name: metric_date
+          type: time
+          expr: cast(gameday as date)
+    metrics:
+      - name: graded_games
+        config:
+          enabled: "{{ var('has_prediction_grades', false) }}"
+        type: simple
+        agg: count
+        expr: 1
+      - name: spread_decisions
+        config:
+          enabled: "{{ var('has_prediction_grades', false) }}"
+        type: simple
+        agg: sum
+        expr: case when spread_push is not true then 1 else 0 end
+      - name: spread_correct_count
+        config:
+          enabled: "{{ var('has_prediction_grades', false) }}"
+        type: simple
+        agg: sum
+        expr: case when spread_push is not true and spread_correct then 1 else 0 end
+      - name: ats_rate
+        config:
+          enabled: "{{ var('has_prediction_grades', false) }}"
+        type: ratio
+        label: ATS rate
+        description: Spread accuracy on non-push games.
+        numerator: spread_correct_count
+        denominator: spread_decisions
+      - name: total_decisions
+        config:
+          enabled: "{{ var('has_prediction_grades', false) }}"
+        type: simple
+        agg: sum
+        expr: case when total_push is not true then 1 else 0 end
+      - name: total_correct_count
+        config:
+          enabled: "{{ var('has_prediction_grades', false) }}"
+        type: simple
+        agg: sum
+        expr: case when total_push is not true and total_correct then 1 else 0 end
+      - name: ou_rate
+        config:
+          enabled: "{{ var('has_prediction_grades', false) }}"
+        type: ratio
+        label: Over/under rate
+        numerator: total_correct_count
+        denominator: total_decisions
+
+  - name: fact_nfelo_rating
+    description: nfelo team power ratings.
+    semantic_model:
+      enabled: "{{ var('has_nfelo_ratings', false) }}"
+    agg_time_dimension: metric_date
+    columns:
+      - name: team
+        description: Team abbreviation.
+        entity: {type: foreign, name: team}
+      - name: season
+        description: NFL season year.
+        dimension: {type: categorical}
+      - name: week
+        description: Season week number.
+      - name: meta_source_system_code
+        description: Source system code propagated from the nfelo rating spoke.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Rating load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+    derived_semantics:
+      entities:
+        - name: nfelo_rating
+          type: primary
+          expr: cast(season as varchar) || '_' || cast(week as varchar) || '_' || team
+      dimensions:
+        - name: game_week
+          type: categorical
+          expr: week
+        - name: metric_date
+          type: time
+          expr: make_date(cast(season as integer), 9, 1) + cast(week as integer) * 7
+    metrics:
+      - name: avg_nfelo
+        config:
+          enabled: "{{ var('has_nfelo_ratings', false) }}"
+        type: simple
+        label: Average nfelo
+        agg: average
+        expr: nfelo
+      - name: avg_nfelo_base
+        config:
+          enabled: "{{ var('has_nfelo_ratings', false) }}"
+        type: simple
+        agg: average
+        expr: nfelo_base
+      - name: avg_qb_adj
+        config:
+          enabled: "{{ var('has_nfelo_ratings', false) }}"
+        type: simple
+        agg: average
+        expr: qb_adj
+
+  - name: fact_nfelo_game
+    description: nfelo per-game lines.
+    columns:
+      - name: game_id
+        description: Game identifier when present.
+      - name: meta_source_system_code
+        description: Source system code propagated from the nfelo game spoke.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Game-line load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: fact_pick
+    description: Ensemble spread and total picks at or above the confidence threshold.
+    columns:
+      - name: market
+        description: spread or total.
+      - name: pick
+        description: Side or over/under.
+      - name: meta_source_system_code
+        description: Source system code propagated from the prediction snapshot spoke.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Prediction load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: fact_unit_flag
+    description: Matchup flags for strong units versus weak or similarly ranked opponents.
+    columns:
+      - name: kind
+        description: Flag kind.
+      - name: text
+        description: Display sentence.
+      - name: meta_source_system_code
+        description: Source system code propagated from the game hub.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Latest game or season-stat load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+unit_tests:
+  - name: team_season_weights_plays_not_games
+    model: fact_team_season
+    given:
+      - input: ref('slv_conf_team_game_offense_sp')
+        rows:
+          - {season: 2025, team: SEA, game_type: REG, epa: 2.0, epa_plays: 1, pass_epa: 2.0, pass_epa_plays: 1, rush_epa: 0.0, rush_epa_plays: 0, successes: 1.0, success_plays: 1, yards: 10.0, plays: 1, interceptions: 0.0, sacks_taken: 0.0, meta_source_system_code: nfl, meta_source_table: pbp, meta_load_ts: "2026-12-24T00:00:00"}
+          - {season: 2025, team: SEA, game_type: REG, epa: 0.0, epa_plays: 3, pass_epa: 0.0, pass_epa_plays: 1, rush_epa: 0.0, rush_epa_plays: 2, successes: 1.0, success_plays: 3, yards: 12.0, plays: 3, interceptions: 1.0, sacks_taken: 1.0, meta_source_system_code: nfl, meta_source_table: pbp, meta_load_ts: "2026-12-24T00:00:00"}
+      - input: ref('slv_conf_team_game_defense_sp')
+        rows:
+          - {season: 2025, team: SEA, game_type: REG, epa_allowed: 1.0, epa_plays: 1, successes_allowed: 0.0, success_plays: 1, sacks: 1.0, interceptions: 0.0, fumbles_recovered: 1.0, meta_source_system_code: nfl, meta_source_table: pbp, meta_load_ts: "2026-12-24T00:00:00"}
+          - {season: 2025, team: SEA, game_type: REG, epa_allowed: 1.0, epa_plays: 1, successes_allowed: 1.0, success_plays: 1, sacks: 0.0, interceptions: 1.0, fumbles_recovered: 0.0, meta_source_system_code: nfl, meta_source_table: pbp, meta_load_ts: "2026-12-24T00:00:00"}
+      - input: ref('slv_conf_team_game_score_sp')
+        rows:
+          - {season: 2025, team: SEA, game_type: REG, points_for: 24, points_against: 17, meta_source_system_code: nfl, meta_source_table: schedules, meta_load_ts: "2026-12-24T00:00:00"}
+          - {season: 2025, team: SEA, game_type: REG, points_for: 10, points_against: 20, meta_source_system_code: nfl, meta_source_table: schedules, meta_load_ts: "2026-12-24T00:00:00"}
+    expect:
+      rows:
+        - {season: 2025, team: SEA, wins: 1, losses: 1, point_diff: -3, off_epa_per_play: 0.5, def_epa_per_play: 1.0, net_epa: -0.5, pass_epa_per_play: 1.0, success_rate: 0.5, takeaways: 2.0}
+
+  - name: plays_uses_ensemble_threshold
+    model: fact_pick
+    given:
+      - input: ref('slv_conf_game_prediction_snapshot_sp')
+        rows:
+          - {season: 2026, week: 1, predicted_at: "2026-09-01T00:00:00", away_abbr: SF, home_abbr: SEA, model_id: ensemble, spread_pick: SEA, spread_confidence: 0.62, home_spread: -3.0, total_pick: over, total_confidence: 0.40, total_line: 44.5, meta_source_system_code: model, meta_source_table: game_predictions, meta_load_ts: "2026-12-24T00:00:00"}
+          - {season: 2026, week: 1, predicted_at: "2026-09-01T00:00:00", away_abbr: SF, home_abbr: SEA, model_id: elo, spread_pick: SEA, spread_confidence: 0.70, home_spread: -3.0, total_pick: under, total_confidence: 0.55, total_line: 44.5, meta_source_system_code: model, meta_source_table: game_predictions, meta_load_ts: "2026-12-24T00:00:00"}
+    expect:
+      rows:
+        - {market: spread, pick: SEA, models_agree: 1, n_base_models: 1}
