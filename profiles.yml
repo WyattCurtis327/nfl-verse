@@ -3,7 +3,7 @@ nflverse:
   outputs:
     host:
       type: duckdb
-      path: "{{ env_var('NFLVERSE_DUCKDB_PATH', 'data/nflverse.duckdb') }}"
+      path: "{{ env_var('NFLVERSE_DUCKDB_PATH', 'data/warehouse/nflverse.duckdb') }}"
       schema: main
       threads: 4
     container:

@@ -4,13 +4,18 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
 
 from api.download_nfelo import download_nfelo
 from api.download_odds import download_odds
 from api.download_pbp import download_pbp
 from api.download_rosters import download_rosters
 from api.download_schedules import download_schedules
-from setup_duckdb import setup, smoke_test
+from weekly.setup_duckdb import setup, smoke_test
 
 
 def main() -> int:

@@ -8,10 +8,8 @@ from pathlib import Path
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from common import DATA_DIR
+from common import NFELO_DIR
 from predictions.nfelo import fetch_nfelo_games, fetch_nfelo_snapshot
-
-NFELO_DIR = DATA_DIR / "nfelo"
 
 
 def download_nfelo() -> None:

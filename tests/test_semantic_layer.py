@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from analytics.dbt_run import SEMANTIC_VIEWS, run_dbt
+from analytics.dbt_run import run_dbt
 from common import ROOT
 from tests.test_semantic_views import _pbp, _rosters, _schedules
 from tests.warehouse import build_from_frames
@@ -20,6 +20,13 @@ SCORE_METRICS = {
     "point_diff",
     "ppg",
     "papg",
+    "wins",
+    "losses",
+    "ties",
+    "win_pct",
+    "games",
+    "home_points",
+    "away_points",
 }
 
 
@@ -119,14 +126,16 @@ def test_metricflow_defines_team_and_player_metrics(tmp_path: Path) -> None:
         tmp_path / "warehouse.duckdb",
         tmp_path,
         command="parse",
-        extra_vars={"has_pbp": True, "has_schedules": True},
+        extra_vars={
+            "has_pbp": True,
+            "has_schedules": True,
+            "has_rosters": True,
+            "has_prediction_grades": True,
+            "has_nfelo_ratings": True,
+            "has_live_odds": True,
+        },
     )
     names = _metric_names()
-    assert SEMANTIC_VIEWS == (
-        "team_game",
-        "player_offense_stats",
-        "player_defense_stats",
-    )
     for metric in (
         "off_epa_per_play",
         "def_epa_per_play",
@@ -137,6 +146,12 @@ def test_metricflow_defines_team_and_player_metrics(tmp_path: Path) -> None:
         "tackles",
         "assisted_tackles",
         "player_sacks",
+        "wins",
+        "season_wins",
+        "week_net_epa",
+        "ats_rate",
+        "avg_nfelo",
+        "listed_games",
     ):
         assert metric in names, metric
 
@@ -151,8 +166,8 @@ def test_team_game_rates_are_sums_not_averages(tmp_path: Path) -> None:
     try:
         off = con.execute(
             """
-            SELECT SUM(epa) / SUM(epa_plays)
-            FROM team_offense
+            SELECT SUM(epa) / SUM(off_epa_plays)
+            FROM fact_team_game
             WHERE team = 'SEA' AND game_type = 'REG'
             """
         ).fetchone()[0]
@@ -160,7 +175,7 @@ def test_team_game_rates_are_sums_not_averages(tmp_path: Path) -> None:
         season = con.execute(
             """
             SELECT off_epa_per_play, def_epa_per_play, net_epa
-            FROM team_season
+            FROM fact_team_season
             WHERE team = 'SEA'
             """
         ).fetchone()
@@ -184,7 +199,7 @@ def test_player_rates_and_tackles_exclude_assists(tmp_path: Path) -> None:
                 COALESCE(full_name, player_name) AS player,
                 SUM(dropbacks) AS dropbacks,
                 SUM(passing_epa) / NULLIF(SUM(dropbacks), 0) AS epa_per_dropback
-            FROM player_offense
+            FROM fact_player_game
             WHERE player_id = '00-QB' AND game_type = 'REG'
             GROUP BY 1
             """
@@ -196,8 +211,8 @@ def test_player_rates_and_tackles_exclude_assists(tmp_path: Path) -> None:
             """
             SELECT SUM(tackles) AS tackles,
                    SUM(assisted_tackles) AS assisted_tackles,
-                   SUM(sacks) AS sacks
-            FROM player_defense
+                   SUM(player_sacks) AS sacks
+            FROM fact_player_game
             WHERE player_id = '00-D1'
             """
         ).df().iloc[0]
@@ -208,11 +223,59 @@ def test_player_rates_and_tackles_exclude_assists(tmp_path: Path) -> None:
         con.close()
 
 
+def test_semantic_player_game_exposes_current_and_game_team(tmp_path: Path) -> None:
+    con = build_from_frames(
+        tmp_path,
+        pbp=_pbp(),
+        schedules=_schedules(),
+        rosters=_rosters(),
+    )
+    try:
+        row = con.execute(
+            """
+            SELECT game_team, current_team, current_team_key
+            FROM sem_player_game
+            WHERE player_id = '00-QB' AND game_type = 'REG'
+            """
+        ).fetchone()
+        assert row[0] == "SEA"
+        assert row[1] == "KC"
+        assert row[2] == "KC"
+        current = con.execute(
+            "SELECT current_team FROM dim_player WHERE player_id = '00-QB'"
+        ).fetchone()[0]
+        assert current == "KC"
+        off = con.execute(
+            """
+            SELECT SUM(epa) / SUM(off_epa_plays)
+            FROM sem_team_game
+            WHERE team = 'SEA' AND game_type = 'REG'
+            """
+        ).fetchone()[0]
+        assert abs(off - 0.25) < 1e-9
+    finally:
+        con.close()
+
+
+def test_dataset_metrics_match_metricflow_ratio_names() -> None:
+    from analytics.semantic_metrics import DATASET_METRICS, metric_names
+
+    team = {item["metric_name"]: item["expression"] for item in DATASET_METRICS["sem_team_game"]}
+    assert "SUM(epa) / NULLIF(SUM(off_epa_plays), 0)" == team["off_epa_per_play"]
+    assert "SUM(epa_allowed) / NULLIF(SUM(def_epa_plays), 0)" == team["def_epa_per_play"]
+    player = metric_names("sem_player_game")
+    assert "epa_per_dropback" in player
+    assert "tackles" in player
+    grades = {item["metric_name"]: item["expression"] for item in DATASET_METRICS["sem_prediction_grade"]}
+    assert "ats_rate" in grades
+    assert "NULLIF" in grades["ats_rate"]
+
+
 def test_missing_sources_leave_team_score_absent(tmp_path: Path) -> None:
     con = build_from_frames(tmp_path)
     try:
         assert con.execute(
-            "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'team_score'"
+            "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'fact_team_game'"
         ).fetchone()[0] == 0
     finally:
         con.close()

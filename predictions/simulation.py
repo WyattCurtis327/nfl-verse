@@ -104,12 +104,19 @@ def prepare_odds_for_simulation(
 
 
 def _game_results_from_pbp(pbp: pd.DataFrame) -> pd.DataFrame:
-    """One row per game with final scores."""
+    """One row per game with final scores. Accepts fact_play or fact_game_result."""
+    empty = pd.DataFrame(
+        columns=["game_id", "home_team", "away_team", "home_score", "away_score"]
+    )
+    if pbp is None or pbp.empty:
+        return empty
+    if {"home_score", "away_score", "home_team", "away_team"}.issubset(pbp.columns):
+        cols = [c for c in ("game_id", "home_team", "away_team", "home_score", "away_score", "gameday", "week", "season") if c in pbp.columns]
+        games = pbp[cols].drop_duplicates(subset=["game_id"] if "game_id" in cols else None)
+        return games.dropna(subset=["home_score", "away_score"])
     required = {"game_id", "home_team", "away_team", "total_home_score", "total_away_score"}
-    if pbp.empty or not required.issubset(pbp.columns):
-        return pd.DataFrame(
-            columns=["game_id", "home_team", "away_team", "home_score", "away_score"]
-        )
+    if not required.issubset(pbp.columns):
+        return empty
 
     games = (
         pbp.groupby("game_id", as_index=False)

@@ -34,5 +34,5 @@ def build_from_frames(
     if rosters is not None:
         write_parquet(tmp_path / "rosters" / "roster_2025.parquet", rosters)
     if game_predictions is not None:
-        write_parquet(tmp_path / "predictions" / "game_predictions.parquet", game_predictions)
+        write_parquet(tmp_path / "board" / "game_predictions.parquet", game_predictions)
     return setup_warehouse(tmp_path / "warehouse.duckdb", tmp_path)

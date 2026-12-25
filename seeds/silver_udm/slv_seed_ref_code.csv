@@ -1,0 +1,14 @@
+code_set,source_value,conformed_code,label
+GAME_TYPE,REG,REG,Regular season
+GAME_TYPE,WC,WC,Wild card
+GAME_TYPE,DIV,DIV,Divisional
+GAME_TYPE,CON,CON,Conference
+GAME_TYPE,SB,SB,Super Bowl
+GAME_TYPE,POST,POST,Postseason (test and rollup)
+GAME_TYPE,PRE,PRE,Preseason
+PLAY_TYPE,pass,pass,Pass scrimmage play
+PLAY_TYPE,run,run,Run scrimmage play
+SOURCE_SYSTEM,nfl,nfl,nflverse
+SOURCE_SYSTEM,odds,odds,The Odds API
+SOURCE_SYSTEM,nfelo,nfelo,nfelo
+SOURCE_SYSTEM,model,model,Local prediction engine

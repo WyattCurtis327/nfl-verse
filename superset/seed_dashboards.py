@@ -6,22 +6,27 @@ import json
 import logging
 import os
 
+from analytics.semantic_metrics import DATASET_METRICS
+
 log = logging.getLogger("seed_dashboards")
 
 WAREHOUSE_URI = "duckdb:////app/superset_home/nflverse.duckdb"
 REFRESH_NOTE = "Refresh warehouse: http://127.0.0.1:8000"
+SEMANTIC_SCHEMA = "semantic"
 DATASETS = (
-    "explore_points",
-    "team_offense",
-    "team_defense",
-    "explore_net",
-    "weekly_net",
-    "team_season",
-    "board_odds",
-    "board_picks",
-    "board_grades",
-    "plays",
-    "unit_flags",
+    "sem_team_game",
+    "sem_team_game_net",
+    "sem_team_week",
+    "sem_team_season",
+    "sem_player_game",
+    "sem_player",
+    "sem_game",
+    "sem_game_line",
+    "sem_game_prediction",
+    "sem_prediction_grade",
+    "sem_nfelo_rating",
+    "sem_pick",
+    "sem_unit_flag",
 )
 
 NFL_DASHBOARD_NOTE = """Regular season. Use the Season filter for one year.
@@ -30,9 +35,9 @@ Scoring margin is points scored minus points allowed.
 Offensive EPA is expected points added per pass or run. Higher is better.
 Defensive EPA is expected points added by the opposing offense. Lower is better.
 Pass versus rush splits that offensive EPA.
-The heatmap and the trend are net EPA (offense minus defense) by week.
+The heatmap and the trend are weekly net EPA (offense minus defense).
 The table is the season line: record, points, and those rates.
-Rates are play-weighted, not an average of each game's rate.
+Rates are play-weighted dataset metrics, not an average of each game's rate.
 
 Refresh warehouse: http://127.0.0.1:8000"""
 
@@ -54,7 +59,10 @@ def _get_or_create_database(db, Database):
         extra=json.dumps(
             {
                 "allows_virtual_table_explore": True,
-                "engine_params": {"connect_args": {"read_only": True}},
+                "engine_params": {
+                    "connect_args": {"read_only": True},
+                    "execution_options": {},
+                },
             }
         ),
     )
@@ -72,12 +80,14 @@ def _get_or_create_table(db, SqlaTable, database, name: str):
     if table is None:
         table = SqlaTable(
             table_name=name,
-            schema=None,
+            schema=SEMANTIC_SCHEMA,
             database=database,
             database_id=database.id,
         )
         db.session.add(table)
         db.session.flush()
+    else:
+        table.schema = SEMANTIC_SCHEMA
     try:
         table.fetch_metadata()
     except Exception as exc:  # noqa: BLE001
@@ -96,12 +106,17 @@ def chart_form_data(viz_type: str, datasource_id: int, **extra) -> str:
     return json.dumps(base)
 
 
-def simple_metric(column: str, aggregate: str = "AVG", col_type: str = "DOUBLE") -> dict:
+def saved_metric(name: str) -> str:
+    return name
+
+
+def reg_filter() -> dict:
     return {
         "expressionType": "SIMPLE",
-        "column": {"column_name": column, "type": col_type},
-        "aggregate": aggregate,
-        "label": column,
+        "subject": "game_type",
+        "operator": "==",
+        "comparator": "REG",
+        "clause": "WHERE",
     }
 
 
@@ -254,6 +269,44 @@ def _get_or_create_dashboard(
     return dash
 
 
+def _sync_dataset_metrics(db, SqlMetric, table, specs) -> None:
+    existing = {metric.metric_name: metric for metric in list(getattr(table, "metrics", None) or [])}
+    keep = {spec["metric_name"] for spec in specs}
+    for spec in specs:
+        metric = existing.get(spec["metric_name"])
+        if metric is None:
+            metric = SqlMetric(metric_name=spec["metric_name"], table=table)
+            db.session.add(metric)
+        metric.expression = spec["expression"]
+        metric.verbose_name = spec.get("verbose_name") or spec["metric_name"]
+        metric.description = spec.get("description")
+        if spec.get("d3format"):
+            metric.d3format = spec["d3format"]
+    for name, metric in existing.items():
+        if name not in keep and name != "count":
+            db.session.delete(metric)
+
+
+def _deprecate_gold_datasets(db, SqlaTable, Slice, database) -> None:
+    gold_tables = (
+        db.session.query(SqlaTable)
+        .filter_by(database_id=database.id, schema="gold")
+        .all()
+    )
+    gold_ids = [table.id for table in gold_tables]
+    if gold_ids:
+        stale = (
+            db.session.query(Slice)
+            .filter(Slice.datasource_type == "table", Slice.datasource_id.in_(gold_ids))
+            .all()
+        )
+        for slc in stale:
+            db.session.delete(slc)
+        for table in gold_tables:
+            db.session.delete(table)
+        log.info("removed %s Gold datasets from Superset", len(gold_tables))
+
+
 def _latest_season() -> int | None:
     path = os.environ.get("SUPERSET_DUCKDB", "")
     if not path or not os.path.exists(path):
@@ -262,7 +315,8 @@ def _latest_season() -> int | None:
 
     con = duckdb.connect(path, read_only=True)
     try:
-        row = con.execute("SELECT MAX(season) FROM team_season").fetchone()
+        con.execute("SET search_path = 'semantic,gold,silver_udm,silver_src,main'")
+        row = con.execute("SELECT MAX(season) FROM sem_team_season").fetchone()
     except Exception:  # noqa: BLE001
         return None
     finally:
@@ -283,51 +337,37 @@ def seed() -> None:
         from superset.models.slice import Slice
 
         try:
-            from superset.connectors.sqla.models import SqlaTable
+            from superset.connectors.sqla.models import SqlaTable, SqlMetric
         except ImportError:
             from superset.models.core import SqlaTable  # type: ignore[attr-defined]
+            SqlMetric = None  # type: ignore[assignment]
 
         from superset import security_manager
 
         database = _get_or_create_database(db, Database)
         tables = {name: _get_or_create_table(db, SqlaTable, database, name) for name in DATASETS}
+        if SqlMetric is not None:
+            for name, table in tables.items():
+                _sync_dataset_metrics(db, SqlMetric, table, DATASET_METRICS.get(name, ()))
         owner = security_manager.find_user(username=os.environ.get("ADMIN_USERNAME", "admin"))
 
-        points = tables["explore_points"]
-        offense = tables.get("team_offense") or points
-        defense = tables.get("team_defense") or points
-        net = tables.get("explore_net") or points
-        weekly = tables.get("weekly_net") or net
-        odds = tables.get("board_odds") or points
-        picks = tables.get("board_picks") or points
-        grades = tables.get("board_grades") or points
-        plays = tables.get("plays") or points
-        flags = tables.get("unit_flags") or points
+        points = tables["sem_team_game"]
+        offense = points
+        defense = points
+        net = tables.get("sem_team_game_net") or points
+        weekly = tables.get("sem_team_week") or net
+        players = tables.get("sem_player_game") or points
+        odds = tables.get("sem_game_line") or points
+        picks = tables.get("sem_game_prediction") or points
+        grades = tables.get("sem_prediction_grade") or points
+        plays = tables.get("sem_pick") or points
+        flags = tables.get("sem_unit_flag") or points
 
-        metric_sum = {
-            "expressionType": "SIMPLE",
-            "column": {"column_name": "point_diff", "type": "BIGINT"},
-            "aggregate": "SUM",
-            "label": "point_diff",
-        }
-        metric_off = {
-            "expressionType": "SIMPLE",
-            "column": {"column_name": "off_epa_per_play", "type": "DOUBLE"},
-            "aggregate": "AVG",
-            "label": "off_epa_per_play",
-        }
-        metric_def = {
-            "expressionType": "SIMPLE",
-            "column": {"column_name": "def_epa_per_play", "type": "DOUBLE"},
-            "aggregate": "AVG",
-            "label": "def_epa_per_play",
-        }
-        metric_net = {
-            "expressionType": "SIMPLE",
-            "column": {"column_name": "net_epa", "type": "DOUBLE"},
-            "aggregate": "AVG",
-            "label": "net_epa",
-        }
+        metric_sum = saved_metric("point_diff")
+        metric_off = saved_metric("off_epa_per_play")
+        metric_def = saved_metric("def_epa_per_play")
+        metric_net = saved_metric("net_epa")
+        week_net = saved_metric("week_net_epa")
 
         c_points = _get_or_create_slice(
             db,
@@ -339,6 +379,7 @@ def seed() -> None:
                 "x_axis": "team",
                 "metrics": [metric_sum],
                 "orientation": "horizontal",
+                "adhoc_filters": [reg_filter()],
             },
         )
         c_off = _get_or_create_slice(
@@ -351,6 +392,7 @@ def seed() -> None:
                 "x_axis": "team",
                 "metrics": [metric_off],
                 "orientation": "horizontal",
+                "adhoc_filters": [reg_filter()],
             },
         )
         c_def = _get_or_create_slice(
@@ -363,18 +405,20 @@ def seed() -> None:
                 "x_axis": "team",
                 "metrics": [metric_def],
                 "orientation": "horizontal",
+                "adhoc_filters": [reg_filter()],
             },
         )
         c_net = _get_or_create_slice(
             db,
             Slice,
-            net,
+            points,
             "Team net EPA",
             "echarts_timeseries_bar",
             {
                 "x_axis": "team",
                 "metrics": [metric_net],
                 "orientation": "horizontal",
+                "adhoc_filters": [reg_filter()],
             },
         )
         c_eff = _get_or_create_slice(
@@ -385,7 +429,7 @@ def seed() -> None:
             "echarts_timeseries_bar",
             {
                 "x_axis": "team",
-                "metrics": [metric_net],
+                "metrics": [week_net],
                 "orientation": "horizontal",
             },
         )
@@ -415,18 +459,17 @@ def seed() -> None:
             {"all_columns": _column_names(flags), "query_mode": "raw"},
         )
 
-        season_table = tables.get("team_season") or points
+        season_table = tables.get("sem_team_season") or points
         week_table = weekly
-        margin = simple_metric("point_diff")
-        off_epa = simple_metric("off_epa_per_play")
-        def_epa = simple_metric("def_epa_per_play")
-        pass_epa = simple_metric("pass_epa_per_play")
-        rush_epa = simple_metric("rush_epa_per_play")
-        week_net = simple_metric("net_epa")
+        margin = saved_metric("point_diff")
+        off_epa = saved_metric("off_epa_per_play")
+        def_epa = saved_metric("def_epa_per_play")
+        pass_epa = saved_metric("pass_epa_per_play")
+        rush_epa = saved_metric("rush_epa_per_play")
         c_margin = _get_or_create_slice(
             db,
             Slice,
-            season_table,
+            points,
             "Scoring margin",
             "echarts_timeseries_bar",
             {
@@ -437,12 +480,13 @@ def seed() -> None:
                 "x_axis_sort_asc": False,
                 "y_axis_format": "+,.0f",
                 "show_legend": False,
+                "adhoc_filters": [reg_filter()],
             },
         )
         c_off_eff = _get_or_create_slice(
             db,
             Slice,
-            season_table,
+            points,
             "Offensive efficiency",
             "echarts_timeseries_bar",
             {
@@ -453,12 +497,13 @@ def seed() -> None:
                 "x_axis_sort_asc": False,
                 "y_axis_format": "+.3f",
                 "show_legend": False,
+                "adhoc_filters": [reg_filter()],
             },
         )
         c_def_eff = _get_or_create_slice(
             db,
             Slice,
-            season_table,
+            points,
             "Defensive efficiency",
             "echarts_timeseries_bar",
             {
@@ -469,12 +514,13 @@ def seed() -> None:
                 "x_axis_sort_asc": True,
                 "y_axis_format": "+.3f",
                 "show_legend": False,
+                "adhoc_filters": [reg_filter()],
             },
         )
         c_pass_rush = _get_or_create_slice(
             db,
             Slice,
-            season_table,
+            points,
             "Pass versus rush efficiency",
             "echarts_timeseries_bar",
             {
@@ -486,6 +532,7 @@ def seed() -> None:
                 "x_axis_sort_asc": False,
                 "y_axis_format": "+.3f",
                 "show_legend": True,
+                "adhoc_filters": [reg_filter()],
             },
         )
         c_heat = _get_or_create_slice(
@@ -628,11 +675,69 @@ def seed() -> None:
             ),
             native_filters=[
                 season_filter(
-                    [season_table.id, week_table.id],
+                    [points.id, season_table.id, week_table.id],
                     _latest_season(),
                 )
             ],
         )
+        c_player_game_team = _get_or_create_slice(
+            db,
+            Slice,
+            players,
+            "Player stats by game-time team",
+            "table",
+            {
+                "query_mode": "aggregate",
+                "groupby": ["player", "game_team", "position"],
+                "metrics": [
+                    saved_metric("player_passing_yards"),
+                    saved_metric("epa_per_dropback"),
+                    saved_metric("player_rushing_yards"),
+                    saved_metric("player_receiving_yards"),
+                    saved_metric("tackles"),
+                    saved_metric("player_sacks"),
+                ],
+                "adhoc_filters": [reg_filter()],
+                "row_limit": 500,
+                "order_desc": True,
+            },
+        )
+        c_player_current_team = _get_or_create_slice(
+            db,
+            Slice,
+            players,
+            "Player stats by current team",
+            "table",
+            {
+                "query_mode": "aggregate",
+                "groupby": ["player", "current_team", "position"],
+                "metrics": [
+                    saved_metric("player_passing_yards"),
+                    saved_metric("epa_per_dropback"),
+                    saved_metric("player_rushing_yards"),
+                    saved_metric("player_receiving_yards"),
+                    saved_metric("tackles"),
+                    saved_metric("player_sacks"),
+                ],
+                "adhoc_filters": [reg_filter()],
+                "row_limit": 500,
+                "order_desc": True,
+            },
+        )
+        _get_or_create_dashboard(
+            db,
+            Dashboard,
+            "Player stats",
+            "player-stats",
+            [c_player_game_team, c_player_current_team],
+            (
+                "Regular season. game_team is the team at kickoff. "
+                "current_team is the latest roster team.\n\n" + REFRESH_NOTE
+            ),
+            owner,
+            native_filters=[season_filter([players.id], _latest_season())],
+        )
+        _deprecate_gold_datasets(db, SqlaTable, Slice, database)
         db.session.commit()
         log.info("seeded NFL warehouse dashboards")
 

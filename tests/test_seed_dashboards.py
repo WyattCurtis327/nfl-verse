@@ -9,9 +9,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "superset"))
 
 from seed_dashboards import (  # noqa: E402
+    DATASETS,
+    SEMANTIC_SCHEMA,
     chart_form_data,
     dashboard_position,
     dashboard_rows,
+    saved_metric,
     season_filter,
 )
 
@@ -64,6 +67,13 @@ def test_dashboard_rows_share_a_row():
     assert layout["ROW-2"]["children"] == ["CHART-2", "CHART-3"]
     assert layout["CHART-2"]["meta"]["width"] == 6
     assert layout["CHART-3"]["meta"]["height"] == 50
+
+
+def test_seed_datasets_are_semantic_views():
+    assert SEMANTIC_SCHEMA == "semantic"
+    assert DATASETS
+    assert all(name.startswith("sem_") for name in DATASETS)
+    assert saved_metric("off_epa_per_play") == "off_epa_per_play"
 
 
 def test_season_filter_defaults_to_one_year():

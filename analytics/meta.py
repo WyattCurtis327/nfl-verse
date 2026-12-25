@@ -6,16 +6,15 @@ from typing import Any
 import duckdb
 
 from analytics.db import WAREHOUSE_VIEWS, view_exists
-from predictions.simulation import infer_next_week
 
 
 def stats_season(con: duckdb.DuckDBPyConnection) -> int | None:
-    if not view_exists(con, "schedules"):
+    if not view_exists(con, "dim_game"):
         return None
     row = con.execute(
         """
         SELECT MAX(season)
-        FROM schedules
+        FROM dim_game
         WHERE home_score IS NOT NULL AND away_score IS NOT NULL
           AND game_type IN ('REG', 'WC', 'DIV', 'CON', 'SB')
         """
@@ -26,24 +25,39 @@ def stats_season(con: duckdb.DuckDBPyConnection) -> int | None:
 
 
 def board_season_week(con: duckdb.DuckDBPyConnection) -> tuple[int | None, int | None]:
-    if not view_exists(con, "schedules"):
+    if not view_exists(con, "dim_game"):
         return None, None
-    # Use execute + fetchall to avoid ResourceInUseException with .sql().df()
-    sched = con.execute("SELECT DISTINCT season FROM schedules WHERE season IS NOT NULL ORDER BY season").fetchdf()
-    if sched.empty or "season" not in sched.columns:
+    season_row = con.execute(
+        "SELECT MAX(season) FROM dim_game WHERE season IS NOT NULL"
+    ).fetchone()
+    if not season_row or season_row[0] is None:
         return None, None
-    season = int(sched["season"].max())
-    # For week, use a lighter query or cached value
-    week_row = con.execute("SELECT MAX(week) FROM schedules WHERE season = ?", [season]).fetchone()
-    week = int(week_row[0]) if week_row and week_row[0] is not None else 1
+    season = int(season_row[0])
+    week_row = con.execute(
+        """
+        SELECT MIN(week)
+        FROM dim_game
+        WHERE season = ?
+          AND game_type IN ('REG', 'WC', 'DIV', 'CON', 'SB', 'POST')
+          AND (home_score IS NULL OR away_score IS NULL)
+        """,
+        [season],
+    ).fetchone()
+    week = int(week_row[0]) if week_row and week_row[0] is not None else None
     return season, week
 
 
 def bookmakers(con: duckdb.DuckDBPyConnection) -> list[str]:
-    if not view_exists(con, "live_odds"):
+    if not view_exists(con, "fact_game_line"):
         return []
     frame = con.execute(
-        "SELECT DISTINCT bookmaker FROM live_odds WHERE bookmaker IS NOT NULL ORDER BY 1"
+        """
+        SELECT DISTINCT bookmaker
+        FROM fact_game_line
+        WHERE bookmaker IS NOT NULL
+          AND (line_source = 'live' OR line_source IS NULL)
+        ORDER BY 1
+        """
     ).fetchdf()
     return [str(v) for v in frame["bookmaker"].tolist()]
 

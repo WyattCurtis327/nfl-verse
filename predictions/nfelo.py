@@ -16,14 +16,14 @@ NFELO_GAMES_URL = (
 )
 NFELO_SOURCE = "nfelo_github"
 
-# nfelo uses legacy abbreviations in some rows (e.g. OAK for Raiders).
+# nfelo uses LAR for the Rams and legacy codes in older rows.
 NFELO_TO_NFLVERSE: dict[str, str] = {
     "OAK": "LV",
     "STL": "LA",
+    "SL": "LA",
+    "LAR": "LA",
     "SD": "LAC",
 }
-
-NFLVERSE_TO_NFELO: dict[str, str] = {value: key for key, value in NFELO_TO_NFLVERSE.items()}
 
 DEFAULT_ELO_TO_MARGIN = 18.5
 DEFAULT_LEAGUE_SCORING_AVG = 22.5
@@ -40,15 +40,20 @@ RATINGS_COLUMNS = [
 
 
 def normalize_nfelo_team(team: str) -> str:
-    """Map nfelo team codes to nflverse abbreviations."""
+    """Map nfelo team codes onto the current franchise key."""
+    from common import current_team_key
+
     code = str(team).strip().upper()
-    return NFELO_TO_NFLVERSE.get(code, code)
+    mapped = current_team_key(code) or code
+    return NFELO_TO_NFLVERSE.get(mapped, mapped)
 
 
 def to_nfelo_team(team: str) -> str:
-    """Map nflverse abbreviations to nfelo codes when they differ."""
+    """Map a franchise key to the nfelo code when they differ."""
     code = str(team).strip().upper()
-    return NFLVERSE_TO_NFELO.get(code, code)
+    if code == "LA":
+        return "LAR"
+    return code
 
 
 def fetch_nfelo_snapshot(*, timeout: float = 30.0) -> pd.DataFrame:

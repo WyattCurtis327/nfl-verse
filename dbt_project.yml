@@ -16,7 +16,7 @@ clean-targets:
   - logs
 
 vars:
-  data_dir: data
+  data_dir: data/landing
   pick_threshold: 0.55
   has_pbp: false
   has_schedules: false
@@ -32,16 +32,27 @@ vars:
 models:
   nflverse:
     +materialized: view
-    staging:
+    silver_src:
+      +schema: silver_src
       +materialized: view
-    stats:
+    silver_udm:
+      +schema: silver_udm
       +materialized: view
-    marts:
+    gold:
+      +schema: gold
+      +materialized: view
+    semantic:
+      +schema: semantic
       +materialized: view
 
+seeds:
+  nflverse:
+    silver_udm:
+      +schema: silver_udm
+
 # Fusion still emits metric nodes when the semantic model is disabled.
-# Keep metrics off unless the parquet those models read is present.
-# The team_score metrics need only schedules and override this in models/stats/schema.yml.
+# Keep EPA metrics off unless play-by-play is present.
+# Score metrics on fact_team_game override this when only schedules exist.
 metrics:
   nflverse:
     +enabled: "{{ var('has_pbp', false) and var('has_schedules', false) }}"

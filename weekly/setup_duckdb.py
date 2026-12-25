@@ -4,20 +4,26 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 
 import duckdb
 
-from analytics.dbt_run import BASE_VIEWS, STAT_VIEWS, setup_warehouse
-from common import DATA_DIR, DB_PATH, PBP_DIR, ROOT
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from analytics.dbt_run import GOLD_TABLES, SEMANTIC_VIEWS, apply_search_path, setup_warehouse
+from common import DB_PATH, LANDING_DIR, PBP_DIR, ROOT
 
 
 def connect(read_only: bool = False) -> duckdb.DuckDBPyConnection:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    return duckdb.connect(str(DB_PATH), read_only=read_only)
+    con = duckdb.connect(str(DB_PATH), read_only=read_only)
+    return apply_search_path(con)
 
 
 def setup() -> duckdb.DuckDBPyConnection:
-    return setup_warehouse(DB_PATH, DATA_DIR, target="host")
+    return setup_warehouse(DB_PATH, LANDING_DIR, target="host")
 
 
 def _view_present(con: duckdb.DuckDBPyConnection, name: str) -> bool:
@@ -53,36 +59,39 @@ def smoke_test(con: duckdb.DuckDBPyConnection) -> None:
     pbp_files = sorted(PBP_DIR.glob("play_by_play_*.parquet"))
     if pbp_files:
         years = [p.stem.split("_")[-1] for p in pbp_files]
-        print(f"  pbp: {len(pbp_files)} files on disk ({years[0]}-{years[-1]}, not scanned)")
+        print(f"  pbp parquet: {len(pbp_files)} files on disk ({years[0]}-{years[-1]}, not scanned)")
     else:
-        print("  pbp: missing")
-    for name in STAT_VIEWS:
-        print(f"  {name}: {'ok' if _view_present(con, name) else 'missing'}")
-    for name in BASE_VIEWS:
-        if name == "pbp":
-            continue
+        print("  pbp parquet: missing")
+    for name in GOLD_TABLES:
+        n = _count(con, name)
+        if n is None:
+            print(f"  {name}: missing")
+        else:
+            print(f"  {name}: {n:,} rows")
+    for name in SEMANTIC_VIEWS:
         n = _count(con, name)
         if n is None:
             print(f"  {name}: missing")
         else:
             print(f"  {name}: {n:,} rows")
 
-    if _count(con, "schedules"):
+    if _count(con, "dim_game"):
         sched = con.execute(
             """
             SELECT MIN(season), MAX(season), COUNT(*)
-            FROM schedules
+            FROM dim_game
             """
         ).fetchone()
-        print(f"schedules seasons: {sched[0]}-{sched[1]} ({sched[2]:,} games)")
+        print(f"dim_game seasons: {sched[0]}-{sched[1]} ({sched[2]:,} games)")
 
-    if _count(con, "live_odds"):
+    if _count(con, "fact_game_line"):
         live = con.execute(
             """
             SELECT
                 COUNT(DISTINCT COALESCE(game_id, odds_event_id)) AS games,
                 COUNT(DISTINCT bookmaker) AS books
-            FROM live_odds
+            FROM fact_game_line
+            WHERE line_source = 'live' OR line_source IS NULL
             """
         ).fetchone()
         print(f"live odds: {live[0]} games, {live[1]} books")
@@ -101,7 +110,8 @@ def main() -> int:
     print("\nReady. Example:")
     print("  import duckdb")
     print(f'  con = duckdb.connect(r"{DB_PATH}")')
-    print('  con.sql("SELECT * FROM live_odds LIMIT 10").show()')
+    print("  con.execute(\"SET search_path = 'semantic,gold,silver_udm,silver_src,main'\")")
+    print('  con.sql("SELECT * FROM fact_game_line LIMIT 10").show()')
     return 0
 
 

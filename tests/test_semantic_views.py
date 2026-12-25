@@ -4,7 +4,6 @@ import pandas as pd
 import pytest
 
 from analytics.db import view_exists
-from analytics.dbt_run import STAT_VIEWS
 from tests.warehouse import build_from_frames
 
 
@@ -20,6 +19,7 @@ def _schedules() -> pd.DataFrame:
                 "away_team": "SF",
                 "home_score": 24,
                 "away_score": 17,
+                "gameday": "2025-09-07",
             },
             {
                 "game_id": "2025_19_SEA_KC",
@@ -30,6 +30,7 @@ def _schedules() -> pd.DataFrame:
                 "away_team": "SEA",
                 "home_score": 28,
                 "away_score": 21,
+                "gameday": "2026-01-11",
             },
         ]
     )
@@ -227,9 +228,38 @@ def _pbp() -> pd.DataFrame:
 def _rosters() -> pd.DataFrame:
     return pd.DataFrame(
         [
-            {"gsis_id": "00-QB", "season": 2025, "full_name": "Patrick Test", "position": "QB"},
-            {"gsis_id": "00-QB", "season": 2025, "full_name": "Patrick Test", "position": "QB"},
-            {"gsis_id": "00-D1", "season": 2025, "full_name": "Defender One", "position": "LB"},
+            {
+                "gsis_id": "00-QB",
+                "season": 2025,
+                "week": 1,
+                "team": "SEA",
+                "full_name": "Patrick Test",
+                "position": "QB",
+            },
+            {
+                "gsis_id": "00-QB",
+                "season": 2025,
+                "week": 1,
+                "team": "SEA",
+                "full_name": "Patrick Test",
+                "position": "QB",
+            },
+            {
+                "gsis_id": "00-QB",
+                "season": 2026,
+                "week": 1,
+                "team": "KC",
+                "full_name": "Patrick Test",
+                "position": "QB",
+            },
+            {
+                "gsis_id": "00-D1",
+                "season": 2025,
+                "week": 1,
+                "team": "SF",
+                "full_name": "Defender One",
+                "position": "LB",
+            },
         ]
     )
 
@@ -251,7 +281,7 @@ def warehouse(tmp_path: Path):
 def test_missing_sources_drop_stat_views(tmp_path: Path):
     con = build_from_frames(tmp_path)
     try:
-        for name in STAT_VIEWS:
+        for name in ("fact_team_game", "fact_player_game", "fact_play"):
             assert not view_exists(con, name)
     finally:
         con.close()
@@ -261,7 +291,7 @@ def test_team_offense_is_scrimmage_only(warehouse):
     frame = warehouse.execute(
         """
         SELECT *
-        FROM team_offense
+        FROM fact_team_game
         WHERE team = 'SEA' AND game_type = 'REG'
         """
     ).df()
@@ -276,7 +306,7 @@ def test_team_offense_is_scrimmage_only(warehouse):
     assert int(row["touchdowns"]) == 1
     assert row["opponent"] == "SF"
     post = warehouse.execute(
-        "SELECT plays, passing_yards FROM team_offense WHERE game_type = 'POST'"
+        "SELECT plays, passing_yards FROM fact_team_game WHERE game_type = 'POST' AND plays IS NOT NULL"
     ).df()
     assert len(post) == 1
     assert int(post.iloc[0]["plays"]) == 1
@@ -285,7 +315,7 @@ def test_team_offense_is_scrimmage_only(warehouse):
 
 def test_team_defense_epa_is_offense_epa_allowed(warehouse):
     row = warehouse.execute(
-        "SELECT * FROM team_defense WHERE team = 'SEA' AND game_type = 'REG'"
+        "SELECT * FROM fact_team_game WHERE team = 'SEA' AND game_type = 'REG'"
     ).df().iloc[0]
     assert int(row["plays"]) == 2
     assert row["epa_allowed"] == -1.2
@@ -294,8 +324,8 @@ def test_team_defense_epa_is_offense_epa_allowed(warehouse):
     assert row["opponent"] == "SF"
     rolled = warehouse.execute(
         """
-        SELECT SUM(epa_allowed) / SUM(epa_plays) AS epa
-        FROM team_defense
+        SELECT SUM(epa_allowed) / SUM(def_epa_plays) AS epa
+        FROM fact_team_game
         WHERE team = 'SEA' AND game_type = 'REG'
         """
     ).fetchone()[0]
@@ -306,7 +336,7 @@ def test_player_offense_box_score_matches_team_yards(warehouse):
     qb = warehouse.execute(
         """
         SELECT *
-        FROM player_offense
+        FROM fact_player_game
         WHERE player_id = '00-QB' AND game_type = 'REG'
         """
     ).df()
@@ -326,7 +356,7 @@ def test_player_offense_box_score_matches_team_yards(warehouse):
     assert int(row["sacks_suffered"]) == 0
 
     wr = warehouse.execute(
-        "SELECT * FROM player_offense WHERE player_id = '00-WR'"
+        "SELECT * FROM fact_player_game WHERE player_id = '00-WR'"
     ).df().iloc[0]
     assert int(wr["targets"]) == 1
     assert int(wr["receptions"]) == 1
@@ -334,12 +364,12 @@ def test_player_offense_box_score_matches_team_yards(warehouse):
     assert int(wr["receiving_tds"]) == 1
 
     team_pass = warehouse.execute(
-        "SELECT passing_yards FROM team_offense WHERE team = 'SEA' AND game_type = 'REG'"
+        "SELECT passing_yards FROM fact_team_game WHERE team = 'SEA' AND game_type = 'REG'"
     ).fetchone()[0]
     player_pass = warehouse.execute(
         """
         SELECT SUM(passing_yards)
-        FROM player_offense
+        FROM fact_player_game
         WHERE team = 'SEA' AND game_type = 'REG'
         """
     ).fetchone()[0]
@@ -348,12 +378,12 @@ def test_player_offense_box_score_matches_team_yards(warehouse):
 
 def test_player_defense_splits_half_sacks_and_tackles(warehouse):
     d1 = warehouse.execute(
-        "SELECT * FROM player_defense WHERE player_id = '00-D1'"
+        "SELECT * FROM fact_player_game WHERE player_id = '00-D1'"
     ).df().iloc[0]
     assert d1["full_name"] == "Defender One"
     assert d1["position"] == "LB"
     assert d1["team"] == "SEA"
-    assert d1["sacks"] == 0.5
+    assert d1["player_sacks"] == 0.5
     assert d1["sack_yards"] == 3.5
     assert int(d1["qb_hits"]) == 1
     assert int(d1["solo_tackles"]) == 1
@@ -363,12 +393,12 @@ def test_player_defense_splits_half_sacks_and_tackles(warehouse):
     assert d1["tfl_yards"] == 7
 
     d2 = warehouse.execute(
-        "SELECT sacks, sack_yards FROM player_defense WHERE player_id = '00-D2'"
+        "SELECT player_sacks, sack_yards FROM fact_player_game WHERE player_id = '00-D2'"
     ).fetchone()
     assert d2 == (0.5, 3.5)
 
     d3 = warehouse.execute(
-        "SELECT assisted_tackles, tackles FROM player_defense WHERE player_id = '00-D3'"
+        "SELECT assisted_tackles, tackles FROM fact_player_game WHERE player_id = '00-D3'"
     ).fetchone()
     assert int(d3[0]) == 1
     assert int(d3[1]) == 0
@@ -376,9 +406,9 @@ def test_player_defense_splits_half_sacks_and_tackles(warehouse):
     sacked = warehouse.execute(
         """
         SELECT sacks_suffered
-        FROM player_offense
+        FROM fact_player_game
         WHERE player_id = '00-SF'
         """
     ).fetchone()[0]
     assert sacked == 1
-    assert warehouse.execute("SELECT SUM(sacks) FROM player_defense").fetchone()[0] == 1
+    assert warehouse.execute("SELECT SUM(player_sacks) FROM fact_player_game").fetchone()[0] == 1

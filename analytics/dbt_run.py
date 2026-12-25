@@ -12,46 +12,53 @@ import duckdb
 
 from common import ROOT
 
-BASE_VIEWS: tuple[str, ...] = (
-    "pbp",
-    "schedules",
-    "rosters",
-    "closing_lines",
-    "live_odds",
-    "live_lines",
-    "nfelo_ratings",
-    "nfelo_games",
-    "game_predictions",
-    "prediction_grades",
-)
-
-STAT_VIEWS: tuple[str, ...] = (
-    "team_offense",
-    "team_defense",
-    "player_offense",
-    "player_defense",
-    "team_score",
-)
-
-DASHBOARD_VIEWS: tuple[str, ...] = (
-    "explore_points",
-    "explore_net",
-    "weekly_net",
-    "team_season",
-    "board_odds",
-    "board_picks",
-    "board_grades",
-    "plays",
-    "unit_flags",
+GOLD_TABLES: tuple[str, ...] = (
+    "dim_team",
+    "dim_player",
+    "dim_player_season",
+    "dim_game",
+    "dim_date",
+    "fact_play",
+    "fact_game_result",
+    "fact_team_game",
+    "fact_player_game",
+    "fact_team_season",
+    "fact_team_week",
+    "fact_team_game_net",
+    "fact_game_line",
+    "fact_game_line_long",
+    "fact_game_prediction",
+    "fact_prediction_grade",
+    "fact_nfelo_rating",
+    "fact_nfelo_game",
+    "fact_pick",
+    "fact_unit_flag",
 )
 
 SEMANTIC_VIEWS: tuple[str, ...] = (
-    "team_game",
-    "player_offense_stats",
-    "player_defense_stats",
+    "sem_team",
+    "sem_date",
+    "sem_player",
+    "sem_player_season",
+    "sem_game",
+    "sem_game_result",
+    "sem_team_game",
+    "sem_player_game",
+    "sem_team_season",
+    "sem_team_week",
+    "sem_team_game_net",
+    "sem_game_line",
+    "sem_game_line_long",
+    "sem_game_prediction",
+    "sem_prediction_grade",
+    "sem_nfelo_rating",
+    "sem_nfelo_game",
+    "sem_pick",
+    "sem_unit_flag",
 )
 
-TIME_SPINE = "metricflow_time_spine"
+SUDM_SCHEMAS: tuple[str, ...] = ("semantic", "gold", "silver_udm", "silver_src", "main")
+SEARCH_PATH = "semantic,gold,silver_udm,silver_src,main"
 
 SOURCE_FLAGS: tuple[tuple[str, str, bool], ...] = (
     ("has_pbp", "pbp/play_by_play_*.parquet", True),
@@ -62,8 +69,8 @@ SOURCE_FLAGS: tuple[tuple[str, str, bool], ...] = (
     ("has_live_lines", "odds/live_lines.parquet", False),
     ("has_nfelo_ratings", "nfelo/nfelo_ratings.parquet", False),
     ("has_nfelo_games", "nfelo/nfelo_games.parquet", False),
-    ("has_game_predictions", "predictions/game_predictions.parquet", False),
-    ("has_prediction_grades", "predictions/prediction_grades.parquet", False),
+    ("has_game_predictions", "board/game_predictions.parquet", False),
+    ("has_prediction_grades", "board/prediction_grades.parquet", False),
 )
 
 
@@ -83,19 +90,32 @@ def dbt_vars(data_dir: Path) -> dict[str, object]:
     return {"data_dir": Path(data_dir).as_posix(), **detect_source_flags(data_dir)}
 
 
+def apply_search_path(con: duckdb.DuckDBPyConnection) -> duckdb.DuckDBPyConnection:
+    con.execute(f"SET search_path = '{SEARCH_PATH}'")
+    return con
+
+
 def _drop_stale_relations(db_path: Path) -> None:
     db_path = Path(db_path)
     db_path.parent.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(db_path))
     try:
-        for name in (*BASE_VIEWS, *STAT_VIEWS, *DASHBOARD_VIEWS, TIME_SPINE):
-            con.execute(f"DROP VIEW IF EXISTS {name}")
-            con.execute(f"DROP TABLE IF EXISTS {name}")
-        for name in SEMANTIC_VIEWS:
-            try:
-                con.execute(f"DROP SEMANTIC VIEW IF EXISTS {name}")
-            except duckdb.Error:
-                pass
+        for schema in SUDM_SCHEMAS:
+            con.execute(f"CREATE SCHEMA IF NOT EXISTS {schema}")
+        rows = con.execute(
+            """
+            SELECT table_schema, table_name, table_type
+            FROM information_schema.tables
+            WHERE table_schema IN ('semantic', 'gold', 'silver_udm', 'silver_src', 'main')
+            """
+        ).fetchall()
+        for schema, name, typ in rows:
+            qualified = f'"{schema}"."{name}"'
+            kind = (typ or "").upper()
+            if "VIEW" in kind:
+                con.execute(f"DROP VIEW IF EXISTS {qualified} CASCADE")
+            else:
+                con.execute(f"DROP TABLE IF EXISTS {qualified} CASCADE")
     finally:
         con.close()
 
@@ -105,7 +125,7 @@ def run_dbt(
     data_dir: Path,
     *,
     target: str = "host",
-    select: str = "path:models",
+    select: str = "path:models path:seeds",
     command: str = "build",
     extra_vars: dict[str, object] | None = None,
 ) -> None:
@@ -147,4 +167,5 @@ def setup_warehouse(
     target: str = "host",
 ) -> duckdb.DuckDBPyConnection:
     run_dbt(db_path, data_dir, target=target)
-    return duckdb.connect(str(db_path))
+    con = duckdb.connect(str(db_path))
+    return apply_search_path(con)

@@ -4,23 +4,23 @@ from analytics.db import VIEW_REASONS, QueryCache, missing_reason, rows_payload,
 
 
 def test_view_exists_false_when_missing(mem):
-    assert view_exists(mem, "schedules") is False
+    assert view_exists(mem, "dim_game") is False
 
 
 def test_view_exists_true_for_table(mem):
-    mem.execute("CREATE TABLE schedules AS SELECT 1 AS x")
-    assert view_exists(mem, "schedules") is True
+    mem.execute("CREATE TABLE dim_game AS SELECT 1 AS x")
+    assert view_exists(mem, "dim_game") is True
 
 
 def test_missing_reason_maps_view_name():
-    assert VIEW_REASONS["game_predictions"] == "no_predictions"
-    assert VIEW_REASONS["prediction_grades"] == "no_grades"
-    assert VIEW_REASONS["live_odds"] == "no_live_odds"
+    assert VIEW_REASONS["fact_game_prediction"] == "no_predictions"
+    assert VIEW_REASONS["fact_prediction_grade"] == "no_grades"
+    assert VIEW_REASONS["fact_game_line"] == "no_live_odds"
 
 
 def test_missing_reason_returns_first_absent(mem):
-    mem.execute("CREATE TABLE schedules AS SELECT 1 AS x")
-    assert missing_reason(mem, "schedules", "pbp") == "no_pbp"
+    mem.execute("CREATE TABLE dim_game AS SELECT 1 AS x")
+    assert missing_reason(mem, "dim_game", "fact_play") == "no_pbp"
 
 
 def test_query_cache_get_set_clear():

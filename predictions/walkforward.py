@@ -16,15 +16,15 @@ from predictions.simulation import (
     GAME_TYPES_REG_PLAYOFF,
     filter_schedule_game_types,
 )
-from predictions.store import PREDICTIONS_DIR
+from common import WALKFORWARD_DIR
 
 
 def walkforward_predictions_path(season: int) -> Path:
-    return PREDICTIONS_DIR / f"walkforward_{season}.parquet"
+    return WALKFORWARD_DIR / f"walkforward_{season}.parquet"
 
 
 def walkforward_grades_path(season: int) -> Path:
-    return PREDICTIONS_DIR / f"walkforward_{season}_grades.parquet"
+    return WALKFORWARD_DIR / f"walkforward_{season}_grades.parquet"
 
 
 DEFAULT_PRIOR_STRENGTH = 64

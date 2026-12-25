@@ -13,6 +13,10 @@ from predictions.nfelo import (
 
 def test_normalize_nfelo_team_maps_legacy_codes():
     assert normalize_nfelo_team("OAK") == "LV"
+    assert normalize_nfelo_team("LV") == "LV"
+    assert normalize_nfelo_team("LAR") == "LA"
+    assert normalize_nfelo_team("LA") == "LA"
+    assert normalize_nfelo_team("STL") == "LA"
     assert normalize_nfelo_team("SEA") == "SEA"
 
 

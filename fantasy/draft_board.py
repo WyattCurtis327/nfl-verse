@@ -2,6 +2,13 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
 from openpyxl import Workbook
 from openpyxl.formatting.rule import FormulaRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -10,10 +17,10 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.worksheet.table import Table, TableStyleInfo
 import pandas as pd
 
-from common import ROOT
+from common import FANTASY_ARTIFACTS_DIR, FANTASY_SETTINGS_DIR
 
-SRC = ROOT / "data" / "predictions" / "fantasy_2026_top100_league.csv"
-OUT = ROOT / "fantasy_settings" / "REAL_MFL_2026_draft_board.xlsx"
+SRC = FANTASY_ARTIFACTS_DIR / "fantasy_2026_top100_league.csv"
+OUT = FANTASY_SETTINGS_DIR / "REAL_MFL_2026_draft_board.xlsx"
 N_PLAYERS = 400
 LAST = 1 + N_PLAYERS  # row 401
 
@@ -95,7 +102,7 @@ def main() -> None:
         "• K and DEF are not ranked here — type those names on Dashboard when you take them.",
         "",
         "Works in regular Excel (no 365 required). Enable editing if the file opens Protected.",
-        "Rebuild ranks anytime: python fantasy_ranks.py then python build_draft_board.py",
+        "Rebuild ranks anytime: python -m fantasy.ranks then python -m fantasy.draft_board",
     ]
     for i, line in enumerate(steps, start=4):
         how[f"A{i}"] = line

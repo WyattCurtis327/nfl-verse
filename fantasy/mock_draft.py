@@ -2,15 +2,21 @@
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass, field
+from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
 
 import pandas as pd
 
-from common import ROOT
-from setup_duckdb import setup
+from common import FANTASY_ARTIFACTS_DIR, FANTASY_SETTINGS_DIR
+from weekly.setup_duckdb import setup
 
-SKILL_SRC = ROOT / "data" / "predictions" / "fantasy_2026_top100_league.csv"
-OUT = ROOT / "fantasy_settings" / "REAL_MFL_2026_mock_draft.csv"
+SKILL_SRC = FANTASY_ARTIFACTS_DIR / "fantasy_2026_top100_league.csv"
+OUT = FANTASY_SETTINGS_DIR / "REAL_MFL_2026_mock_draft.csv"
 
 N_TEAMS = 12
 ROSTER_SIZE = 16
@@ -75,8 +81,8 @@ def _load_kickers(con) -> pd.DataFrame:
                 WHEN p.field_goal_result = 'made' AND p.kick_distance >= 50
                 THEN 1 ELSE 0 END) AS fg_50,
             SUM(CASE WHEN p.extra_point_result = 'good' THEN 1 ELSE 0 END) AS pat
-        FROM pbp p
-        INNER JOIN schedules s USING (game_id)
+        FROM fact_play p
+        INNER JOIN dim_game s USING (game_id)
         WHERE p.season = 2025
           AND s.game_type = 'REG'
           AND p.kicker_player_id IS NOT NULL
@@ -92,7 +98,7 @@ def _load_kickers(con) -> pd.DataFrame:
             position,
             status,
             years_exp
-        FROM rosters
+        FROM dim_player_season
         WHERE season = 2026 AND position = 'K'
         QUALIFY ROW_NUMBER() OVER (
             PARTITION BY gsis_id
@@ -120,7 +126,7 @@ def _load_dst(con) -> pd.DataFrame:
     games = con.sql(
         """
         SELECT game_id, home_team, away_team, home_score, away_score
-        FROM schedules
+        FROM dim_game
         WHERE season = 2025 AND game_type = 'REG'
           AND home_score IS NOT NULL AND away_score IS NOT NULL
         """
@@ -147,8 +153,8 @@ def _load_dst(con) -> pd.DataFrame:
                 THEN 1 ELSE 0 END) AS blocks,
             SUM(COALESCE(p.return_touchdown, 0)) AS return_td,
             SUM(COALESCE(p.defensive_extra_point_conv, 0)) AS xp_ret
-        FROM pbp p
-        INNER JOIN schedules s USING (game_id)
+        FROM fact_play p
+        INNER JOIN dim_game s USING (game_id)
         WHERE p.season = 2025 AND s.game_type = 'REG' AND p.defteam IS NOT NULL
         GROUP BY 1
         """
@@ -352,7 +358,7 @@ def run_mock(pool: pd.DataFrame) -> pd.DataFrame:
 
 def main() -> None:
     if not SKILL_SRC.exists():
-        raise SystemExit(f"Missing {SKILL_SRC}. Run python fantasy_ranks.py first.")
+        raise SystemExit(f"Missing {SKILL_SRC}. Run python -m fantasy.ranks first.")
     pool = _load_players()
     board = run_mock(pool)
     OUT.parent.mkdir(parents=True, exist_ok=True)

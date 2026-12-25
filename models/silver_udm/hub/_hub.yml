@@ -1,0 +1,172 @@
+version: 2
+
+models:
+  - name: slv_conf_team_hb
+    description: One row per NFL franchise. team_key is the current abbreviation.
+    columns:
+      - name: team_key
+        description: Current franchise abbreviation (LV, LA, LAC, not OAK/STL/SD).
+        tests:
+          - not_null
+          - unique
+      - name: team_name
+        description: Franchise display name.
+      - name: conference
+        description: AFC or NFC.
+      - name: division
+        description: East, North, South, or West.
+      - name: meta_source_system_code
+        description: Source system code, or seed for reference-only franchises.
+      - name: meta_source_table
+        description: Source table or model that produced the row.
+      - name: meta_load_ts
+        description: Latest source load timestamp on the row. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_conf_team_xref_hb
+    description: Maps every source team code onto a franchise key.
+    columns:
+      - name: source_team
+        description: Abbreviation as it appears in a source file.
+        tests:
+          - not_null
+          - unique
+      - name: team_key
+        description: Franchise key in slv_conf_team_hb.
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_conf_team_hb')
+                field: team_key
+      - name: match_rule
+        description: seed or identity.
+        tests:
+          - accepted_values:
+              arguments:
+                values: [seed, identity]
+      - name: match_status
+        description: verified for every current row.
+        tests:
+          - accepted_values:
+              arguments:
+                values: [verified]
+      - name: meta_source_system_code
+        description: seed for mapped codes, conf for identity matches from observed sources.
+      - name: meta_source_table
+        description: Source table or model that produced the row.
+      - name: meta_load_ts
+        description: Latest source load timestamp on the row. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_conf_player_hb
+    description: One row per GSIS player from roster snapshots.
+    columns:
+      - name: player_id
+        description: GSIS player identifier.
+        tests:
+          - not_null
+          - unique
+      - name: full_name
+        description: Roster display name.
+      - name: position
+        description: Roster position.
+      - name: meta_source_system_code
+        description: Source system code propagated from roster Silver Source.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Latest roster load timestamp for this player. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_conf_game_hb
+    description: One row per game, with home and away franchise keys.
+    columns:
+      - name: game_id
+        description: nflverse game identifier.
+        tests:
+          - not_null
+          - unique
+      - name: season
+        description: NFL season year.
+      - name: week
+        description: Season week number.
+      - name: game_type
+        description: REG, WC, DIV, CON, SB, PRE, or POST.
+      - name: home_team
+        description: Home team source abbreviation.
+      - name: away_team
+        description: Away team source abbreviation.
+      - name: home_team_key
+        description: Home franchise key.
+      - name: away_team_key
+        description: Away franchise key.
+      - name: home_score
+        description: Final home score when the game is complete.
+      - name: away_score
+        description: Final away score when the game is complete.
+      - name: metric_date
+        description: Game date from gameday when present, otherwise a week-based fallback.
+      - name: meta_source_system_code
+        description: Source system code propagated from schedule Silver Source.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Schedule load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_conf_ref_calendar_hb
+    description: One row per calendar day covering nflverse seasons.
+    columns:
+      - name: date_day
+        description: Calendar date.
+        tests:
+          - not_null
+          - unique
+      - name: calendar_year
+        description: Year of date_day.
+      - name: calendar_month
+        description: Month of date_day.
+      - name: calendar_day
+        description: Day of month.
+      - name: meta_source_system_code
+        description: sudm for generated calendar rows.
+      - name: meta_source_table
+        description: calendar.
+      - name: meta_load_ts
+        description: Timestamp of the calendar table build. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_conf_ref_code_hb
+    description: Governed codes for game type, play type, and source system.
+    columns:
+      - name: code_nk
+        description: code_set and source_value.
+        tests:
+          - not_null
+          - unique
+      - name: code_set
+        description: Vocabulary the code belongs to.
+        tests:
+          - not_null
+      - name: source_value
+        description: Value as it appears in a source.
+        tests:
+          - not_null
+      - name: conformed_code
+        description: Governed code.
+      - name: label
+        description: Display label.
+      - name: meta_source_system_code
+        description: seed for governed code rows.
+      - name: meta_source_table
+        description: slv_seed_ref_code.
+      - name: meta_load_ts
+        description: Timestamp of this dbt run. Incremental jobs can filter on this date.
+        tests:
+          - not_null

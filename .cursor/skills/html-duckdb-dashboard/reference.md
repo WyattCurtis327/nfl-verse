@@ -1,12 +1,13 @@
 # Warehouse and API
 
-Views registered in `analytics.db.WAREHOUSE_VIEWS`: `pbp`, `schedules`, `rosters`, `closing_lines`, `live_odds`, `live_lines`, `nfelo_ratings`, `nfelo_games`, `game_predictions`, `prediction_grades`. `GET /api/meta` reports each as a row count or `null` when the view is absent. Rebuild with `python setup_duckdb.py` (dbt).
+Gold tables registered in `analytics.db.WAREHOUSE_VIEWS` (`dim_*`, `fact_*`). Semantic views (`sem_*`) wrap Gold for Superset. `GET /api/meta` reports each Gold table as a row count or `null` when the table is absent. Rebuild with `python -m weekly.setup_duckdb` (dbt). DuckDB sessions need `SET search_path = 'semantic,gold,silver_udm,silver_src,main'`.
 
-Walk-forward output is parquet at `data/predictions/walkforward_2025.parquet`, not a view. Do not query it from the dashboard unless a view is added first.
+Walk-forward output is parquet at `artifacts/walkforward/walkforward_2025.parquet`, not a view. Do not query it from the dashboard unless a view is added first.
 
 | Page | Where | Grain | Filters |
 | --- | --- | --- | --- | --- |
-| NFL team dashboard | Superset slug `nfl-teams` | `team_season`, `weekly_net` | season |
+| NFL team dashboard | Superset slug `nfl-teams` | `sem_team_game`, `sem_team_season`, `sem_team_week` | season |
+| Player stats | Superset slug `player-stats` | `sem_player_game` | season; group by `game_team` or `current_team` |
 
 The React routes below are retired. Superset is the dashboard.
 

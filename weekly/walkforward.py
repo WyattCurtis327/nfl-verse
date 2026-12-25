@@ -4,8 +4,13 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 import pandas as pd
+
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
 
 from predictions.models import MODEL_IDS, ModelRunContext, run_all_models, run_model
 from predictions.models.common import ModelConfig
@@ -49,7 +54,7 @@ from predictions.walkforward import (
 
 
 def _prepare_season_odds(ctx: dict[str, pd.DataFrame], season: int) -> pd.DataFrame:
-    schedule = filter_schedule_game_types(ctx["schedules"])
+    schedule = filter_schedule_game_types(ctx["dim_game"])
     odds = prepare_odds_for_simulation(ctx["closing_lines"], preferred_bookmaker="nflverse")
     return merge_schedule_onto_odds(odds, schedule)
 
@@ -191,7 +196,7 @@ def run_walkforward(
     prior_strength: int,
 ) -> int:
     ctx = load_context()
-    schedule = filter_schedule_game_types(ctx["schedules"])
+    schedule = filter_schedule_game_types(ctx["dim_game"])
     season_sched = schedule[schedule["season"] == season].copy() if "season" in schedule.columns else schedule
     odds = _prepare_season_odds(ctx, season)
     if "season" in odds.columns:
@@ -224,7 +229,7 @@ def run_walkforward(
             print(f"  week {week}: skip (no closing lines)")
             continue
 
-        hist_pbp = cut_prior_history(ctx["pbp"], season=season, week=week)
+        hist_pbp = cut_prior_history(ctx["fact_play"], season=season, week=week)
         hist_odds = cut_prior_history(odds, season=season, week=week)
         profiles = compute_team_scoring_profiles(hist_pbp)
         ratings = ctx["nfelo_ratings"]
@@ -312,7 +317,7 @@ def run_walkforward(
                 completed_weeks=completed_weeks,
                 season=season,
                 odds=season_odds,
-                pbp=ctx["pbp"],
+                pbp=ctx["fact_play"],
                 schedule=season_sched,
                 nfelo_all=ctx["nfelo_ratings"],
                 nfelo_games=ctx["nfelo_games"],

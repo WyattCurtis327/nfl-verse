@@ -1,0 +1,274 @@
+version: 2
+
+models:
+  - name: slv_nflverse_play_sp
+    description: One row per play, typed from Silver Source, with is_scrimmage_play.
+    columns:
+      - name: game_id
+        description: nflverse game identifier.
+      - name: is_scrimmage_play
+        description: True when play_type is pass or run.
+      - name: meta_source_system_code
+        description: Source system code propagated from Silver Source.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Source load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_nflverse_player_season_sp
+    description: Roster snapshots from Silver Source, one row per source roster record.
+    columns:
+      - name: gsis_id
+        description: GSIS player identifier.
+        tests: [not_null]
+      - name: season
+        description: Roster season.
+      - name: meta_source_system_code
+        description: Source system code propagated from Silver Source.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Source load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_nflverse_player_play_credit_sp
+    description: One row per defensive credit on a play (tackle, sack, INT, and related).
+    columns:
+      - name: player_id
+        description: Credited GSIS player.
+      - name: game_id
+        description: nflverse game identifier.
+      - name: meta_source_system_code
+        description: Source system code propagated from the play spoke.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Play load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_conf_team_game_offense_sp
+    description: One row per team per game of scrimmage offense.
+    columns:
+      - name: game_id
+        description: nflverse game identifier.
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_conf_game_hb')
+                field: game_id
+      - name: team
+        description: Source team abbreviation.
+        tests: [not_null]
+      - name: epa
+        description: Sum of EPA on scrimmage plays.
+      - name: epa_plays
+        description: Plays with a non-null EPA.
+      - name: meta_source_system_code
+        description: Source system code propagated from the play spoke.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Latest play or game load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_conf_team_game_defense_sp
+    description: One row per team per game of scrimmage defense.
+    columns:
+      - name: game_id
+        description: nflverse game identifier.
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_conf_game_hb')
+                field: game_id
+      - name: team
+        description: Source team abbreviation.
+        tests: [not_null]
+      - name: epa_allowed
+        description: Sum of EPA allowed on scrimmage plays.
+      - name: meta_source_system_code
+        description: Source system code propagated from the play spoke.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Latest play or game load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_conf_team_game_score_sp
+    description: One row per team per scored game.
+    columns:
+      - name: game_id
+        description: nflverse game identifier.
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_conf_game_hb')
+                field: game_id
+      - name: team
+        description: Source team abbreviation.
+        tests: [not_null]
+      - name: points_for
+        description: Points scored.
+      - name: points_against
+        description: Points allowed.
+      - name: meta_source_system_code
+        description: Source system code propagated from the game hub.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Game load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_conf_player_game_offense_sp
+    description: Passing, rushing, and receiving for one player in one game.
+    columns:
+      - name: player_id
+        description: GSIS player identifier.
+      - name: game_id
+        description: nflverse game identifier.
+      - name: meta_source_system_code
+        description: Source system code propagated from the play spoke.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Latest play or game load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_conf_player_game_defense_sp
+    description: Tackles, pressure, and takeaways for one player in one game.
+    columns:
+      - name: player_id
+        description: GSIS player identifier.
+      - name: tackles
+        description: Solo tackles plus tackles with an assist.
+      - name: meta_source_system_code
+        description: Source system code propagated from the play-credit spoke.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Latest play or game load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_conf_game_prediction_snapshot_sp
+    description: Latest predict.py snapshot per season and week.
+    columns:
+      - name: predicted_at
+        description: Snapshot timestamp.
+      - name: meta_source_system_code
+        description: Source system code propagated from the prediction spoke.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Prediction load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_conf_game_prediction_grade_sp
+    description: ATS and total grades from weekly.grade.
+    columns:
+      - name: model_id
+        description: Graded model identifier.
+      - name: meta_source_system_code
+        description: Source system code propagated from Silver Source.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Source load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_nflverse_closing_line_sp
+    description: Historical closing lines, typed from Silver Source.
+    columns:
+      - name: game_id
+        description: Game identifier when present.
+      - name: meta_source_system_code
+        description: Source system code propagated from Silver Source.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Source load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_odds_api_live_odds_sp
+    description: Current lines, one row per game and book.
+    columns:
+      - name: bookmaker
+        description: Sportsbook key.
+      - name: meta_source_system_code
+        description: Source system code propagated from Silver Source.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Source load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_odds_api_live_lines_sp
+    description: Long-format live lines.
+    columns:
+      - name: game_id
+        description: Game identifier when present.
+      - name: meta_source_system_code
+        description: Source system code propagated from Silver Source.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Source load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_nfelo_rating_sp
+    description: nfelo team power ratings.
+    columns:
+      - name: team
+        description: Team abbreviation.
+      - name: meta_source_system_code
+        description: Source system code propagated from Silver Source.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Source load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_nfelo_game_line_sp
+    description: nfelo per-game lines.
+    columns:
+      - name: game_id
+        description: Game identifier when present.
+      - name: meta_source_system_code
+        description: Source system code propagated from Silver Source.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Source load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+
+  - name: slv_model_game_prediction_sp
+    description: All predict.py snapshots.
+    columns:
+      - name: model_id
+        description: Prediction model identifier.
+      - name: meta_source_system_code
+        description: Source system code propagated from Silver Source.
+      - name: meta_source_table
+        description: Source table that produced the row.
+      - name: meta_load_ts
+        description: Source load timestamp. Incremental jobs can filter on this date.
+        tests:
+          - not_null

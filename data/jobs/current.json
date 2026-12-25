@@ -1,11 +1,12 @@
 {
   "status": "succeeded",
   "action": "rebuild",
-  "started_at": "2026-12-24T06:07:29.672856+00:00",
-  "finished_at": "2026-12-24T06:07:29.674469+00:00",
+  "started_at": "2026-12-25T01:42:15.240113+00:00",
+  "finished_at": "2026-12-25T01:42:15.241776+00:00",
   "log_tail": "",
   "argv": [
     "C:\\Users\\wyatt\\nfl-verse\\.venv\\Scripts\\python.exe",
-    "C:\\Users\\wyatt\\nfl-verse\\setup_duckdb.py"
+    "-m",
+    "weekly.setup_duckdb"
   ]
 }

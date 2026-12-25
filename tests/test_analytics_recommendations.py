@@ -8,7 +8,7 @@ from tests.warehouse import register_table
 def test_play_includes_055_excludes_054(mem):
     register_table(
         mem,
-        "game_predictions",
+        "fact_game_prediction",
         pd.DataFrame(
             [
                 {
@@ -74,7 +74,7 @@ def test_play_includes_055_excludes_054(mem):
 def test_plays_missing_ensemble(mem):
     register_table(
         mem,
-        "game_predictions",
+        "fact_game_prediction",
         pd.DataFrame(
             [
                 {
