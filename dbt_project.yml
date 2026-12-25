@@ -1,0 +1,58 @@
+name: nflverse
+version: "1.0.0"
+config-version: 2
+profile: nflverse
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["dbt_tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - target
+  - dbt_packages
+  - logs
+
+vars:
+  data_dir: data/landing
+  pick_threshold: 0.55
+  has_pbp: false
+  has_schedules: false
+  has_rosters: false
+  has_closing_lines: false
+  has_live_odds: false
+  has_live_lines: false
+  has_nfelo_ratings: false
+  has_nfelo_games: false
+  has_game_predictions: false
+  has_prediction_grades: false
+
+models:
+  nflverse:
+    +materialized: view
+    silver_src:
+      +schema: silver_src
+      +materialized: view
+    silver_udm:
+      +schema: silver_udm
+      +materialized: view
+    gold:
+      +schema: gold
+      +materialized: view
+    semantic:
+      +schema: semantic
+      +materialized: view
+
+seeds:
+  nflverse:
+    silver_udm:
+      +schema: silver_udm
+
+# Fusion still emits metric nodes when the semantic model is disabled.
+# Keep EPA metrics off unless play-by-play is present.
+# Score metrics on fact_team_game override this when only schedules exist.
+metrics:
+  nflverse:
+    +enabled: "{{ var('has_pbp', false) and var('has_schedules', false) }}"

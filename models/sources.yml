@@ -1,0 +1,46 @@
+version: 2
+
+sources:
+  - name: nflverse
+    description: Parquet files written by the Python download and prediction pipeline.
+    tables:
+      - name: pbp
+        description: Play-by-play, one file per season.
+        config:
+          external_location: "read_parquet('{{ var('data_dir') }}/pbp/play_by_play_*.parquet', union_by_name=true)"
+      - name: schedules
+        description: Games, scores, and venues.
+        config:
+          external_location: "read_parquet('{{ var('data_dir') }}/schedules/games.parquet')"
+      - name: rosters
+        description: Season roster snapshots.
+        config:
+          external_location: "read_parquet('{{ var('data_dir') }}/rosters/roster_*.parquet', union_by_name=true)"
+      - name: closing_lines
+        description: Historical nflverse spread, total, and moneyline.
+        config:
+          external_location: "read_parquet('{{ var('data_dir') }}/odds/closing_lines.parquet')"
+      - name: live_odds
+        description: Current lines, one row per game and book.
+        config:
+          external_location: "read_parquet('{{ var('data_dir') }}/odds/live_odds.parquet')"
+      - name: live_lines
+        description: Long-format spreads, totals, and moneylines.
+        config:
+          external_location: "read_parquet('{{ var('data_dir') }}/odds/live_lines.parquet')"
+      - name: nfelo_ratings
+        description: nfelo team power ratings.
+        config:
+          external_location: "read_parquet('{{ var('data_dir') }}/nfelo/nfelo_ratings.parquet')"
+      - name: nfelo_games
+        description: nfelo per-game lines.
+        config:
+          external_location: "read_parquet('{{ var('data_dir') }}/nfelo/nfelo_games.parquet')"
+      - name: game_predictions
+        description: Live pick rows from weekly.predict.
+        config:
+          external_location: "read_parquet('{{ var('data_dir') }}/board/game_predictions.parquet')"
+      - name: prediction_grades
+        description: ATS and total grades from weekly.grade.
+        config:
+          external_location: "read_parquet('{{ var('data_dir') }}/board/prediction_grades.parquet')"

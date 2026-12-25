@@ -1,0 +1,14 @@
+duckdb>=1.2
+numpy>=1.26
+pandas>=2.2
+pyarrow>=17
+requests>=2.31
+pytest>=8.0
+ipykernel>=6.29
+jupyter>=1.0
+fastapi>=0.115
+uvicorn>=0.32
+pydantic>=2.0
+dbt-core>=1.10.0,<2
+dbt-duckdb>=1.9.0,<2
+dbt-metricflow>=0.8.0

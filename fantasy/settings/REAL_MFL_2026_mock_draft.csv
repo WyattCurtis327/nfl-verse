@@ -1,0 +1,193 @@
+overall_pick,round,pick_in_round,draft_slot,team,player,nfl_team,position,pos_rank,need,league_pts,league_ppg,vorp,pick_score,games,years_exp,status,player_id,runner_up,runner_up_pos,runner_up_score,reason
+1,1,1,1,Team 1,Christian McCaffrey,SF,RB,1,STARTER,339.1,19.95,177.05,277.05,17,9,ACT,00-0033280,Puka Nacua,WR,276.9,STARTER hole
+2,1,2,2,Team 2,Puka Nacua,LA,WR,1,STARTER,287.25,17.95,176.9,276.9,16,3,ACT,00-0039075,Jonathan Taylor,RB,275.75,STARTER hole
+3,1,3,3,Team 3,Jonathan Taylor,IND,RB,2,STARTER,337.8,19.87,175.75,275.75,17,6,ACT,00-0036223,Jaxon Smith-Njigba,WR,262.3,STARTER hole
+4,1,4,4,Team 4,Jaxon Smith-Njigba,SEA,WR,2,STARTER,272.65,16.04,162.3,262.3,17,3,ACT,00-0038543,Jahmyr Gibbs,RB,256.8,STARTER hole
+5,1,5,5,Team 5,Jahmyr Gibbs,DET,RB,3,STARTER,318.85,18.76,156.8,256.8,17,3,ACT,00-0039139,Bijan Robinson,RB,255.5,STARTER hole
+6,1,6,6,Team 6,Bijan Robinson,ATL,RB,4,STARTER,317.55,18.68,155.5,255.5,17,3,ACT,00-0038542,Amon-Ra St. Brown,WR,226.9,STARTER hole
+7,1,7,7,Team 7,Amon-Ra St. Brown,DET,WR,3,STARTER,237.25,13.96,126.9,226.9,17,5,ACT,00-0036963,James Cook,RB,225.4,STARTER hole
+8,1,8,8,Team 8,James Cook,BUF,RB,5,STARTER,287.45,16.91,125.4,225.4,17,4,ACT,00-0037248,Derrick Henry,RB,215.2,STARTER hole
+9,1,9,9,Team 9,Derrick Henry,BAL,RB,6,STARTER,277.25,16.31,115.2,215.2,17,10,ACT,00-0032764,George Pickens,WR,212.8,STARTER hole
+10,1,10,10,Team 10,George Pickens,DAL,WR,4,STARTER,223.15,13.13,112.8,212.8,17,4,ACT,00-0037247,De'Von Achane,RB,211.8,STARTER hole
+11,1,11,11,Team 11,De'Von Achane,MIA,RB,7,STARTER,273.85,17.12,111.8,211.8,16,3,ACT,00-0039040,Ja'Marr Chase,WR,211.5,STARTER hole
+12,1,12,12,Team 12,Ja'Marr Chase,CIN,WR,5,STARTER,221.85,13.87,111.5,211.5,16,5,ACT,00-0036900,Trey McBride,TE,202.65,STARTER hole
+13,2,1,12,Team 12,Trey McBride,AZ,TE,1,STARTER,221.4,13.02,102.65,202.65,17,4,ACT,00-0037744,Josh Allen,QB,189.7,STARTER hole
+14,2,2,11,Team 11,Josh Allen,BUF,QB,1,STARTER,370.62,23.16,89.7,189.7,16,8,ACT,00-0034857,Chris Olave,WR,183.65,STARTER hole
+15,2,3,10,Team 10,Chris Olave,NO,WR,6,STARTER,194.0,12.12,83.65,183.65,16,4,ACT,00-0037239,Drake Maye,QB,177.29,STARTER hole
+16,2,4,9,Team 9,Drake Maye,NE,QB,2,STARTER,358.21,21.07,77.29,177.29,17,2,ACT,00-0039851,Matthew Stafford,QB,176.46,STARTER hole
+17,2,5,8,Team 8,Matthew Stafford,LA,QB,3,STARTER,357.38,21.02,76.46,176.46,17,17,ACT,00-0026498,Kyren Williams,RB,174.25,STARTER hole
+18,2,6,7,Team 7,Kyren Williams,LA,RB,8,STARTER,236.3,13.9,74.25,174.25,17,4,ACT,00-0037840,Zay Flowers,WR,168.45,STARTER hole
+19,2,7,6,Team 6,Zay Flowers,BAL,WR,7,STARTER,178.8,10.52,68.45,168.45,17,3,ACT,00-0039064,Trevor Lawrence,QB,168.26,STARTER hole
+20,2,8,5,Team 5,Trevor Lawrence,JAX,QB,4,STARTER,349.18,20.54,68.26,168.26,17,5,ACT,00-0036971,Davante Adams,WR,167.55,STARTER hole
+21,2,9,4,Team 4,Davante Adams,LA,WR,8,STARTER,177.9,12.71,67.55,167.55,14,12,ACT,00-0031381,Chase Brown,RB,166.5,STARTER hole
+22,2,10,3,Team 3,Chase Brown,CIN,RB,9,STARTER,228.55,13.44,66.5,166.5,17,3,ACT,00-0038597,Travis Etienne,RB,165.85,STARTER hole
+23,2,11,2,Team 2,Travis Etienne,NO,RB,10,STARTER,227.9,13.41,65.85,165.85,17,5,ACT,00-0036973,Nico Collins,WR,162.6,STARTER hole
+24,2,12,1,Team 1,Nico Collins,HOU,WR,9,STARTER,172.95,11.53,62.6,162.6,15,5,ACT,00-0036554,Jameson Williams,WR,160.0,STARTER hole
+25,3,1,1,Team 1,Jameson Williams,DET,WR,10,STARTER,170.35,10.02,60.0,160.0,17,4,ACT,00-0037240,Tee Higgins,WR,157.0,STARTER hole
+26,3,2,2,Team 2,Tee Higgins,CIN,WR,11,STARTER,167.35,11.16,57.0,157.0,15,6,ACT,00-0036410,Javonte Williams,RB,155.5,STARTER hole
+27,3,3,3,Team 3,Courtland Sutton,DEN,WR,12,STARTER,164.2,9.66,53.85,153.85,17,8,ACT,00-0034348,Tetairoa McMillan,WR,150.45,STARTER hole
+28,3,4,4,Team 4,Javonte Williams,DAL,RB,11,STARTER,217.55,13.6,55.5,155.5,16,5,ACT,00-0036997,Tetairoa McMillan,WR,150.45,STARTER hole
+29,3,5,5,Team 5,Tetairoa McMillan,CAR,WR,13,STARTER,160.8,9.46,50.45,150.45,17,1,ACT,00-0040124,A.J. Brown,WR,149.45,STARTER hole
+30,3,6,6,Team 6,A.J. Brown,NE,WR,14,STARTER,159.8,10.65,49.45,149.45,15,7,ACT,00-0035676,Josh Jacobs,RB,148.05,STARTER hole
+31,3,7,7,Team 7,Josh Jacobs,GB,RB,12,STARTER,210.1,14.01,48.05,148.05,15,7,ACT,00-0035700,Saquon Barkley,RB,144.5,STARTER hole
+32,3,8,8,Team 8,Saquon Barkley,PHI,RB,13,STARTER,206.55,12.91,44.5,144.5,16,8,ACT,00-0034844,Ashton Jeanty,RB,142.8,STARTER hole
+33,3,9,9,Team 9,Ashton Jeanty,LV,RB,14,STARTER,204.85,12.05,42.8,142.8,17,1,ACT,00-0040122,Drake London,WR,141.55,STARTER hole
+34,3,10,10,Team 10,Drake London,ATL,WR,15,STARTER,151.9,12.66,41.55,141.55,12,4,ACT,00-0037238,Caleb Williams,QB,141.26,STARTER hole
+35,3,11,11,Team 11,D'Andre Swift,CHI,RB,15,STARTER,202.2,12.64,40.15,140.15,16,6,ACT,00-0036275,Wan'Dale Robinson,WR,139.55,STARTER hole
+36,3,12,12,Team 12,Caleb Williams,CHI,QB,5,STARTER,322.18,18.95,41.26,141.26,17,2,ACT,00-0039918,Dak Prescott,QB,139.86,STARTER hole
+37,4,1,12,Team 12,Wan'Dale Robinson,TEN,WR,16,STARTER,149.9,9.37,39.55,139.55,16,4,ACT,00-0038117,Emeka Egbuka,WR,139.1,STARTER hole
+38,4,2,11,Team 11,Emeka Egbuka,TB,WR,17,STARTER,149.45,8.79,39.1,139.1,17,1,ACT,00-0040129,Alec Pierce,WR,137.7,STARTER hole
+39,4,3,10,Team 10,Dak Prescott,DAL,QB,6,STARTER,320.78,18.87,39.86,139.86,17,10,ACT,00-0033077,Rico Dowdle,RB,137.0,STARTER hole
+40,4,4,9,Team 9,Alec Pierce,IND,WR,18,STARTER,148.05,9.87,37.7,137.7,15,4,ACT,00-0037664,Jaylen Waddle,WR,135.77,STARTER hole
+41,4,5,8,Team 8,Jaylen Waddle,DEN,WR,19,STARTER,146.12,9.13,35.77,135.77,16,5,ACT,00-0036613,DeVonta Smith,WR,134.7,STARTER hole
+42,4,6,7,Team 7,DeVonta Smith,PHI,WR,20,STARTER,145.05,8.53,34.7,134.7,17,5,ACT,00-0036912,CeeDee Lamb,WR,134.3,STARTER hole
+43,4,7,6,Team 6,Rico Dowdle,PIT,RB,16,STARTER,199.05,11.71,37.0,137.0,17,6,ACT,00-0036139,CeeDee Lamb,WR,134.3,STARTER hole
+44,4,8,5,Team 5,CeeDee Lamb,DAL,WR,21,STARTER,144.65,11.13,34.3,134.3,13,6,ACT,00-0036358,Michael Pittman,WR,132.95,STARTER hole
+45,4,9,4,Team 4,Michael Pittman,PIT,WR,22,STARTER,143.3,8.43,32.95,132.95,17,6,ACT,00-0036252,Bo Nix,QB,132.92,STARTER hole
+46,4,10,3,Team 3,Bo Nix,DEN,QB,7,STARTER,313.84,18.46,32.92,132.92,17,2,ACT,00-0039732,DK Metcalf,WR,132.6,STARTER hole
+47,4,11,2,Team 2,DK Metcalf,PIT,WR,23,STARTER,142.95,9.53,32.6,132.6,15,7,ACT,00-0035640,Parker Washington,WR,130.85,STARTER hole
+48,4,12,1,Team 1,Parker Washington,JAX,WR,24,STARTER,141.2,9.41,30.85,130.85,15,3,ACT,00-0038606,Justin Jefferson,WR,128.15,STARTER hole
+49,5,1,1,Team 1,Jared Goff,DET,QB,8,STARTER,308.06,18.12,27.14,127.14,17,10,ACT,00-0033106,Kyle Pitts,TE,127.05,STARTER hole
+50,5,2,2,Team 2,Kyle Pitts,ATL,TE,2,STARTER,145.8,8.58,27.05,127.05,17,5,ACT,00-0036970,Jaylen Warren,RB,126.05,STARTER hole
+51,5,3,3,Team 3,Justin Jefferson,MIN,WR,25,STARTER,138.5,8.15,28.15,128.15,17,6,ACT,00-0036322,DJ Moore,WR,122.83,STARTER hole
+52,5,4,4,Team 4,Jaylen Warren,PIT,RB,17,STARTER,188.1,11.76,26.05,126.05,16,4,ACT,00-0037228,Dallas Goedert,TE,121.35,STARTER hole
+53,5,5,5,Team 5,DJ Moore,BUF,WR,26,STARTER,133.18,7.83,22.83,122.83,17,8,ACT,00-0034827,Quentin Johnston,WR,122.6,STARTER hole
+54,5,6,6,Team 6,Quentin Johnston,LAC,WR,27,STARTER,132.95,10.23,22.6,122.6,13,3,ACT,00-0038544,Jauan Jennings,WR,121.7,STARTER hole
+55,5,7,7,Team 7,Jauan Jennings,MIN,WR,28,STARTER,132.05,8.8,21.7,121.7,15,6,ACT,00-0036259,Dallas Goedert,TE,121.35,STARTER hole
+56,5,8,8,Team 8,Dallas Goedert,PHI,TE,3,STARTER,140.1,9.34,21.35,121.35,15,8,ACT,00-0034351,Ladd McConkey,WR,121.05,STARTER hole
+57,5,9,9,Team 9,Ladd McConkey,LAC,WR,29,STARTER,131.4,8.21,21.05,121.05,16,2,ACT,00-0039915,Troy Franklin,WR,118.0,STARTER hole
+58,5,10,10,Team 10,TreVeyon Henderson,NE,RB,18,STARTER,181.95,10.7,19.9,119.9,17,1,ACT,00-0040734,Breece Hall,RB,119.61,STARTER hole
+59,5,11,11,Team 11,Troy Franklin,DEN,WR,30,STARTER,128.35,7.55,18.0,118.0,17,2,ACT,00-0039868,Travis Kelce,TE,117.45,STARTER hole
+60,5,12,12,Team 12,Breece Hall,NYJ,RB,19,STARTER,181.66,11.35,19.61,119.61,16,4,ACT,00-0038120,Romeo Doubs,WR,113.8,STARTER hole
+61,6,1,12,Team 12,Romeo Doubs,NE,WR,31,STARTER,124.15,7.76,13.8,113.8,16,4,ACT,00-0037816,RJ Harvey,RB,109.3,STARTER hole
+62,6,2,11,Team 11,Travis Kelce,KC,TE,4,STARTER,136.2,8.01,17.45,117.45,17,13,ACT,00-0030506,Hunter Henry,TE,115.05,STARTER hole
+63,6,3,10,Team 10,Hunter Henry,NE,TE,5,STARTER,133.8,7.87,15.05,115.05,17,10,ACT,00-0033090,Harold Fannin Jr.,TE,113.65,STARTER hole
+64,6,4,9,Team 9,Harold Fannin Jr.,CLE,TE,6,STARTER,132.4,8.28,13.65,113.65,16,1,ACT,00-0040663,Tyler Warren,TE,112.75,STARTER hole
+65,6,5,8,Team 8,Jakobi Meyers,JAX,WR,32,STARTER,119.55,7.47,9.2,109.2,16,7,ACT,00-0034960,Tre Tucker,WR,108.6,STARTER hole
+66,6,6,7,Team 7,Jalen Hurts,PHI,QB,9,STARTER,301.06,18.82,20.14,120.14,16,6,ACT,00-0036389,Patrick Mahomes,QB,115.01,STARTER hole
+67,6,7,6,Team 6,Patrick Mahomes,KC,QB,10,STARTER,295.93,21.14,15.01,115.01,14,9,ACT,00-0033873,Justin Herbert,QB,114.96,STARTER hole
+68,6,8,5,Team 5,Tyler Warren,IND,TE,7,STARTER,131.5,7.74,12.75,112.75,17,1,ACT,00-0040128,Brock Bowers,TE,109.45,STARTER hole
+69,6,9,4,Team 4,Justin Herbert,LAC,QB,11,STARTER,295.88,18.49,14.96,114.96,16,6,ACT,00-0036355,Brock Bowers,TE,109.45,STARTER hole
+70,6,10,3,Team 3,Brock Bowers,LV,TE,8,STARTER,128.2,10.68,9.45,109.45,12,2,ACT,00-0039338,Tre Tucker,WR,108.6,STARTER hole
+71,6,11,2,Team 2,RJ Harvey,DEN,RB,20,STARTER,171.35,10.08,9.3,109.3,17,1,ACT,00-0040730,Kenneth Walker III,RB,106.6,STARTER hole
+72,6,12,1,Team 1,Jake Ferguson,DAL,TE,9,STARTER,126.6,7.45,7.85,107.85,17,4,ACT,00-0038041,Kenneth Walker III,RB,106.6,STARTER hole
+73,7,1,1,Team 1,Kenneth Walker III,KC,RB,21,STARTER,168.65,9.92,6.6,106.6,17,4,ACT,00-0038134,Kenneth Gainwell,RB,104.5,STARTER hole
+74,7,2,2,Team 2,Baker Mayfield,TB,QB,12,STARTER,280.92,16.52,0.0,100.0,17,8,ACT,00-0034855,Sam Darnold,QB,63.5,STARTER hole
+75,7,3,3,Team 3,Tre Tucker,LV,WR,33,STARTER,118.95,7.0,8.6,108.6,17,3,ACT,00-0038563,Rashid Shaheed,WR,102.0,STARTER hole
+76,7,4,4,Team 4,Juwan Johnson,NO,TE,10,STARTER,122.15,7.19,3.4,103.4,17,6,ACT,00-0036040,Colston Loveland,TE,102.85,STARTER hole
+77,7,5,5,Team 5,Kenneth Gainwell,TB,RB,22,STARTER,166.55,9.8,4.5,104.5,17,5,ACT,00-0036919,Zach Charbonnet,RB,104.35,STARTER hole
+78,7,6,6,Team 6,Colston Loveland,CHI,TE,11,STARTER,121.6,7.6,2.85,102.85,16,1,ACT,00-0040126,George Kittle,TE,100.0,STARTER hole
+79,7,7,7,Team 7,George Kittle,SF,TE,12,STARTER,118.75,10.8,0.0,100.0,11,9,ACT,00-0033288,Dalton Schultz,TE,97.45,STARTER hole
+80,7,8,8,Team 8,Rashid Shaheed,SEA,WR,34,STARTER,112.35,6.24,2.0,102.0,18,4,ACT,00-0037545,Rome Odunze,WR,100.75,STARTER hole
+81,7,9,9,Team 9,Rome Odunze,CHI,WR,35,STARTER,111.1,9.26,0.75,100.75,12,2,ACT,00-0039919,Rashee Rice,WR,100.0,STARTER hole
+82,7,10,10,Team 10,Zach Charbonnet,SEA,RB,23,STARTER,166.4,10.4,4.35,104.35,16,3,ACT,00-0039165,Tony Pollard,RB,100.0,STARTER hole
+83,7,11,11,Team 11,Rashee Rice,KC,WR,36,STARTER,110.35,13.79,0.0,100.0,8,3,ACT,00-0039067,Khalil Shakir,WR,98.75,STARTER hole
+84,7,12,12,Team 12,Tony Pollard,TEN,RB,24,STARTER,162.05,9.53,0.0,100.0,17,7,ACT,00-0035261,Rhamondre Stevenson,RB,93.75,STARTER hole
+85,8,1,12,Team 12,Khalil Shakir,BUF,WR,37,FLEX,109.1,6.82,-1.25,38.75,16,4,ACT,00-0037261,Dalton Schultz,TE,37.45,FLEX hole
+86,8,2,11,Team 11,Dalton Schultz,HOU,TE,13,FLEX,116.2,6.84,-2.55,37.45,17,8,ACT,00-0034383,Christian Watson,WR,35.8,FLEX hole
+87,8,3,10,Team 10,Christian Watson,GB,WR,38,FLEX,106.15,10.62,-4.2,35.8,10,4,ACT,00-0038124,Rhamondre Stevenson,RB,33.75,FLEX hole
+88,8,4,9,Team 9,Rhamondre Stevenson,NE,RB,25,FLEX,155.8,11.13,-6.25,33.75,14,5,ACT,00-0036875,Brian Thomas Jr.,WR,32.45,FLEX hole
+89,8,5,8,Team 8,Brian Thomas Jr.,JAX,WR,39,FLEX,102.8,7.34,-7.55,32.45,14,2,ACT,00-0039893,Jordan Addison,WR,31.25,FLEX hole
+90,8,6,7,Team 7,Jordan Addison,MIN,WR,40,FLEX,101.6,7.26,-8.75,31.25,14,3,ACT,00-0038994,Marquise Brown,WR,30.6,FLEX hole
+91,8,7,6,Team 6,Marquise Brown,PHI,WR,41,FLEX,100.95,6.31,-9.4,30.6,16,7,ACT,00-0035662,AJ Barner,TE,29.55,FLEX hole
+92,8,8,5,Team 5,AJ Barner,SEA,TE,14,FLEX,108.3,6.37,-10.45,29.55,17,2,ACT,00-0039793,Kayshon Boutte,WR,29.0,FLEX hole
+93,8,9,4,Team 4,Kayshon Boutte,NE,WR,42,FLEX,99.35,7.1,-11.0,29.0,14,3,ACT,00-0038608,Jayden Higgins,WR,28.4,FLEX hole
+94,8,10,3,Team 3,Jayden Higgins,HOU,WR,43,FLEX,98.75,5.81,-11.6,28.4,17,1,ACT,00-0040130,Quinshon Judkins,RB,28.25,FLEX hole
+95,8,11,2,Team 2,Quinshon Judkins,CLE,RB,26,FLEX,150.3,10.74,-11.75,28.25,14,1,ACT,00-0040784,David Montgomery,RB,27.87,FLEX hole
+96,8,12,1,Team 1,David Montgomery,HOU,RB,27,FLEX,149.92,8.82,-12.13,27.87,17,7,ACT,00-0035685,Marvin Harrison Jr.,WR,24.7,FLEX hole
+97,9,1,1,Team 1,Marvin Harrison Jr.,AZ,WR,44,BENCH,95.05,7.92,-15.3,-15.3,12,2,ACT,00-0039849,Michael Wilson,WR,-16.4,best remaining VORP for bench
+98,9,2,2,Team 2,Michael Wilson,AZ,WR,45,BENCH,93.95,15.66,-16.4,-16.4,6,3,ACT,00-0038559,Luther Burden III,WR,-17.7,best remaining VORP for bench
+99,9,3,3,Team 3,Luther Burden III,CHI,WR,46,BENCH,92.65,6.18,-17.7,-17.7,15,1,ACT,00-0040735,Josh Downs,WR,-18.15,best remaining VORP for bench
+100,9,4,4,Team 4,Josh Downs,IND,WR,47,BENCH,92.2,5.76,-18.15,-18.15,16,3,ACT,00-0038997,Chimere Dike,WR,-18.25,best remaining VORP for bench
+101,9,5,5,Team 5,Chimere Dike,TEN,WR,48,BENCH,92.1,5.42,-18.25,-18.25,17,1,ACT,00-0040705,Elic Ayomanor,WR,-24.6,best remaining VORP for bench
+102,9,6,6,Team 6,Colby Parkinson,LA,TE,15,BENCH,97.55,6.97,-21.2,-21.2,14,6,ACT,00-0036244,Dalton Kincaid,TE,-21.9,best remaining VORP for bench
+103,9,7,7,Team 7,Dalton Kincaid,BUF,TE,16,BENCH,96.85,8.07,-21.9,-21.9,12,3,ACT,00-0038933,Oronde Gadsden II,TE,-23.1,best remaining VORP for bench
+104,9,8,8,Team 8,Oronde Gadsden II,LAC,TE,17,BENCH,95.65,6.38,-23.1,-23.1,15,1,ACT,00-0040189,Mark Andrews,TE,-23.75,best remaining VORP for bench
+105,9,9,9,Team 9,Mark Andrews,BAL,TE,18,BENCH,95.0,5.59,-23.75,-23.75,17,8,ACT,00-0034753,Elic Ayomanor,WR,-24.6,best remaining VORP for bench
+106,9,10,10,Team 10,Elic Ayomanor,TEN,WR,49,BENCH,85.75,5.36,-24.6,-24.6,16,1,ACT,00-0040170,Terry McLaurin,WR,-24.65,best remaining VORP for bench
+107,9,11,11,Team 11,Terry McLaurin,WAS,WR,50,BENCH,85.7,8.57,-24.65,-24.65,10,7,ACT,00-0035659,Kyle Monangai,RB,-24.85,best remaining VORP for bench
+108,9,12,12,Team 12,Theo Johnson,NYG,TE,19,BENCH,94.05,6.27,-24.7,-24.7,15,2,ACT,00-0039847,Kyle Monangai,RB,-24.85,best remaining VORP for bench
+109,10,1,12,Team 12,Kyle Monangai,CHI,RB,28,BENCH,137.2,8.07,-24.85,-24.85,17,1,ACT,00-0040236,Ryan Flournoy,WR,-26.35,best remaining VORP for bench
+110,10,2,11,Team 11,Ryan Flournoy,DAL,WR,51,BENCH,84.0,6.46,-26.35,-26.35,13,2,ACT,00-0039410,Jerry Jeudy,WR,-27.15,best remaining VORP for bench
+111,10,3,10,Team 10,Tucker Kraft,GB,TE,20,BENCH,93.2,11.65,-25.55,-25.55,8,3,ACT,00-0038996,Jerry Jeudy,WR,-27.15,best remaining VORP for bench
+112,10,4,9,Team 9,Jerry Jeudy,CLE,WR,52,BENCH,83.2,4.89,-27.15,-27.15,17,6,ACT,00-0036407,Malik Washington,WR,-28.15,best remaining VORP for bench
+113,10,5,8,Team 8,Malik Washington,MIA,WR,53,BENCH,82.2,4.84,-28.15,-28.15,17,2,ACT,00-0039880,Tyrone Tracy Jr.,RB,-28.25,best remaining VORP for bench
+114,10,6,7,Team 7,Tyrone Tracy Jr.,NYG,RB,29,BENCH,133.8,8.92,-28.25,-28.25,15,2,ACT,00-0039384,Cooper Kupp,WR,-28.3,best remaining VORP for bench
+115,10,7,6,Team 6,Cooper Kupp,SEA,WR,54,BENCH,82.05,5.13,-28.3,-28.3,16,9,ACT,00-0033908,Jacory Croskey-Merritt,RB,-28.5,best remaining VORP for bench
+116,10,8,5,Team 5,Jacory Croskey-Merritt,WAS,RB,30,BENCH,133.55,7.86,-28.5,-28.5,17,1,ACT,00-0040242,Jalen Nailor,WR,-31.4,best remaining VORP for bench
+117,10,9,4,Team 4,Jalen Nailor,LV,WR,55,BENCH,78.95,4.64,-31.4,-31.4,17,4,ACT,00-0037291,Mack Hollins,WR,-31.45,best remaining VORP for bench
+118,10,10,3,Team 3,Mack Hollins,NE,WR,56,BENCH,78.9,5.64,-31.45,-31.45,14,9,ACT,00-0033555,Xavier Worthy,WR,-31.95,best remaining VORP for bench
+119,10,11,2,Team 2,Xavier Worthy,KC,WR,57,BENCH,78.4,5.6,-31.95,-31.95,14,2,ACT,00-0039894,Woody Marks,RB,-34.95,best remaining VORP for bench
+120,10,12,1,Team 1,Woody Marks,HOU,RB,31,BENCH,127.1,7.94,-34.95,-34.95,16,1,ACT,00-0040583,Brenton Strange,TE,-35.25,best remaining VORP for bench
+121,11,1,1,Team 1,Brenton Strange,JAX,TE,21,BENCH,83.5,6.96,-35.25,-35.25,12,3,ACT,00-0038935,Pat Freiermuth,TE,-35.9,best remaining VORP for bench
+122,11,2,2,Team 2,Pat Freiermuth,PIT,TE,22,BENCH,82.85,5.52,-35.9,-35.9,15,5,ACT,00-0036894,Michael Wilson,WR,-36.2,best remaining VORP for bench
+123,11,3,3,Team 3,Michael Wilson,AZ,WR,58,BENCH,74.15,6.74,-36.2,-36.2,11,3,ACT,00-0038559,Keon Coleman,WR,-36.45,best remaining VORP for bench
+124,11,4,4,Team 4,Keon Coleman,BUF,WR,59,BENCH,73.9,6.16,-36.45,-36.45,12,2,ACT,00-0039901,Chig Okonkwo,TE,-36.75,best remaining VORP for bench
+125,11,5,5,Team 5,DeMario Douglas,NE,WR,60,BENCH,72.55,4.53,-37.8,-37.8,16,3,ACT,00-0038621,Garrett Wilson,WR,-37.85,best remaining VORP for bench
+126,11,6,6,Team 6,Garrett Wilson,NYJ,WR,61,BENCH,72.5,10.36,-37.85,-37.85,7,4,ACT,00-0037740,Xavier Hutchinson,WR,-38.6,best remaining VORP for bench
+127,11,7,7,Team 7,Xavier Hutchinson,HOU,WR,62,BENCH,71.75,4.48,-38.6,-38.6,16,3,ACT,00-0038618,Tez Johnson,WR,-38.95,best remaining VORP for bench
+128,11,8,8,Team 8,Tez Johnson,TB,WR,63,BENCH,71.4,4.76,-38.95,-38.95,15,1,ACT,00-0040237,Darius Slayton,WR,-39.3,best remaining VORP for bench
+129,11,9,9,Team 9,Darius Slayton,NYG,WR,64,BENCH,71.05,5.08,-39.3,-39.3,14,7,ACT,00-0035535,Marvin Mims Jr.,WR,-43.1,best remaining VORP for bench
+130,11,10,10,Team 10,Marvin Mims Jr.,DEN,WR,65,BENCH,67.25,4.48,-43.1,-43.1,15,3,ACT,00-0038976,Jordan Mason,RB,-43.65,best remaining VORP for bench
+131,11,11,11,Team 11,Jordan Mason,MIN,RB,32,BENCH,118.4,7.4,-43.65,-43.65,16,4,ACT,00-0037525,Tyquan Thornton,WR,-43.8,best remaining VORP for bench
+132,11,12,12,Team 12,Tyquan Thornton,KC,WR,66,BENCH,66.55,6.05,-43.8,-43.8,11,4,ACT,00-0038104,Andrei Iosivas,WR,-45.2,best remaining VORP for bench
+133,12,1,12,Team 12,Andrei Iosivas,CIN,WR,67,BENCH,65.15,4.34,-45.2,-45.2,15,3,ACT,00-0038619,KaVontae Turpin,WR,-45.35,best remaining VORP for bench
+134,12,2,11,Team 11,KaVontae Turpin,DAL,WR,68,BENCH,65.0,4.33,-45.35,-45.35,15,7,ACT,00-0037801,Blake Corum,RB,-45.85,best remaining VORP for bench
+135,12,3,10,Team 10,Blake Corum,LA,RB,33,BENCH,116.2,6.84,-45.85,-45.85,17,2,ACT,00-0039738,Kendrick Bourne,WR,-46.0,best remaining VORP for bench
+136,12,4,9,Team 9,Kendrick Bourne,AZ,WR,69,BENCH,64.35,4.6,-46.0,-46.0,14,9,ACT,00-0033307,Bucky Irving,RB,-46.05,best remaining VORP for bench
+137,12,5,8,Team 8,Bucky Irving,TB,RB,34,BENCH,116.0,11.6,-46.05,-46.05,10,2,ACT,00-0039361,Isaac TeSlaa,WR,-46.45,best remaining VORP for bench
+138,12,6,7,Team 7,Isaac TeSlaa,DET,WR,70,BENCH,63.9,4.56,-46.45,-46.45,14,1,ACT,00-0040669,Jalen Coker,WR,-46.7,best remaining VORP for bench
+139,12,7,6,Team 6,Jalen Coker,CAR,WR,71,BENCH,63.65,5.79,-46.7,-46.7,11,2,ACT,00-0039491,Adonai Mitchell,WR,-47.2,best remaining VORP for bench
+140,12,8,5,Team 5,Adonai Mitchell,NYJ,WR,72,BENCH,63.15,3.95,-47.2,-47.2,16,2,ACT,00-0039890,Xavier Legette,WR,-47.3,best remaining VORP for bench
+141,12,9,4,Team 4,Chig Okonkwo,WAS,TE,23,BENCH,82.0,4.82,-36.75,-36.75,17,4,ACT,00-0037809,Cade Otton,TE,-40.8,best remaining VORP for bench
+142,12,10,3,Team 3,Cade Otton,TB,TE,24,BENCH,77.95,5.2,-40.8,-40.8,15,4,ACT,00-0038129,Sam LaPorta,TE,-41.85,best remaining VORP for bench
+143,12,11,2,Team 2,Xavier Legette,CAR,WR,73,BENCH,63.05,4.2,-47.3,-47.3,15,2,ACT,00-0039342,Calvin Austin III,WR,-47.4,best remaining VORP for bench
+144,12,12,1,Team 1,Calvin Austin III,NYG,WR,74,BENCH,62.95,4.5,-47.4,-47.4,14,4,ACT,00-0037837,Mike Evans,WR,-48.05,best remaining VORP for bench
+145,13,1,1,Team 1,Sam Darnold,SEA,QB,13,BENCH,244.42,14.38,-36.5,-36.5,17,8,ACT,00-0034869,Jaxson Dart,QB,-38.34,best remaining VORP for bench
+146,13,2,2,Team 2,Jaxson Dart,NYG,QB,14,BENCH,242.58,17.33,-38.34,-38.34,14,1,ACT,00-0040691,Jordan Love,QB,-39.78,best remaining VORP for bench
+147,13,3,3,Team 3,Jordan Love,GB,QB,15,BENCH,241.14,16.08,-39.78,-39.78,15,6,ACT,00-0036264,Jacoby Brissett,QB,-47.48,best remaining VORP for bench
+148,13,4,4,Team 4,Jacoby Brissett,AZ,QB,16,BENCH,233.44,16.67,-47.48,-47.48,14,10,ACT,00-0033119,Mike Evans,WR,-48.05,best remaining VORP for bench
+149,13,5,5,Team 5,Mike Evans,SF,WR,75,BENCH,62.3,7.79,-48.05,-48.05,8,12,ACT,00-0031408,Ricky Pearsall,WR,-48.75,best remaining VORP for bench
+150,13,6,6,Team 6,Ricky Pearsall,SF,WR,76,BENCH,61.6,6.84,-48.75,-48.75,9,2,ACT,00-0039916,Daniel Jones,QB,-48.78,best remaining VORP for bench
+151,13,7,7,Team 7,Daniel Jones,IND,QB,17,BENCH,232.14,17.86,-48.78,-48.78,13,7,ACT,00-0035710,Rachaad White,RB,-49.05,best remaining VORP for bench
+152,13,8,8,Team 8,Rachaad White,WAS,RB,35,BENCH,113.0,6.65,-49.05,-49.05,17,4,ACT,00-0037256,Tyler Allgeier,RB,-49.55,best remaining VORP for bench
+153,13,9,9,Team 9,Tyler Allgeier,AZ,RB,36,BENCH,112.5,6.62,-49.55,-49.55,17,4,ACT,00-0037263,Omarion Hampton,RB,-50.35,best remaining VORP for bench
+154,13,10,10,Team 10,Omarion Hampton,LAC,RB,37,BENCH,111.7,12.41,-50.35,-50.35,9,1,ACT,00-0040666,Darnell Mooney,WR,-52.05,best remaining VORP for bench
+155,13,11,11,Team 11,Darnell Mooney,NYG,WR,77,BENCH,58.3,3.89,-52.05,-52.05,15,6,ACT,00-0036309,Chris Godwin Jr.,WR,-52.1,best remaining VORP for bench
+156,13,12,12,Team 12,Chris Godwin Jr.,TB,WR,78,BENCH,58.25,6.47,-52.1,-52.1,9,9,ACT,00-0033921,Cam Skattebo,RB,-52.35,best remaining VORP for bench
+157,14,1,12,Team 12,Cam Skattebo,NYG,RB,38,BENCH,109.7,13.71,-52.35,-52.35,8,1,ACT,00-0040715,Aaron Rodgers,QB,-53.59,best remaining VORP for bench
+158,14,2,11,Team 11,Aaron Rodgers,PIT,QB,18,BENCH,227.33,14.21,-53.59,-53.59,16,21,ACT,00-0023459,J.K. Dobbins,RB,-54.4,best remaining VORP for bench
+159,14,3,10,Team 10,J.K. Dobbins,DEN,RB,39,BENCH,107.65,10.77,-54.4,-54.4,10,6,ACT,00-0036158,Olamide Zaccheaus,WR,-54.8,best remaining VORP for bench
+160,14,4,9,Team 9,Olamide Zaccheaus,ATL,WR,79,BENCH,55.55,3.97,-54.8,-54.8,14,7,ACT,00-0035208,Tory Horton,WR,-55.0,best remaining VORP for bench
+161,14,5,8,Team 8,Tory Horton,SEA,WR,80,BENCH,55.35,7.91,-55.0,-55.0,7,1,ACT,00-0040648,Bryce Young,QB,-55.88,best remaining VORP for bench
+162,14,6,7,Team 7,Kimani Vidal,LAC,RB,40,BENCH,105.9,8.83,-56.15,-56.15,12,2,ACT,00-0039391,Greg Dortch,WR,-57.0,best remaining VORP for bench
+163,14,7,6,Team 6,Bryce Young,CAR,QB,19,BENCH,225.04,14.06,-55.88,-55.88,16,3,ACT,00-0039150,Greg Dortch,WR,-57.0,best remaining VORP for bench
+164,14,8,5,Team 5,Greg Dortch,DET,WR,81,BENCH,53.35,4.45,-57.0,-57.0,12,7,ACT,00-0035500,Dontayvion Wicks,WR,-57.05,best remaining VORP for bench
+165,14,9,4,Team 4,Dontayvion Wicks,PHI,WR,82,BENCH,53.3,4.1,-57.05,-57.05,13,3,ACT,00-0038393,Pat Bryant,WR,-58.8,best remaining VORP for bench
+166,14,10,3,Team 3,Pat Bryant,DEN,WR,83,BENCH,51.55,4.3,-58.8,-58.8,12,1,ACT,00-0040134,Chuba Hubbard,RB,-59.15,best remaining VORP for bench
+167,14,11,2,Team 2,Chuba Hubbard,CAR,RB,41,BENCH,102.9,6.86,-59.15,-59.15,15,5,ACT,00-0036555,Jaylin Noel,WR,-61.45,best remaining VORP for bench
+168,14,12,1,Team 1,Jaylin Noel,HOU,WR,84,BENCH,48.9,3.49,-61.45,-61.45,14,1,ACT,00-0040138,Kalif Raymond,WR,-61.55,best remaining VORP for bench
+169,15,1,1,Team 1,Jason Myers,SEA,K,1,STARTER,202.0,11.88,58.0,158.0,17,11,ACT,00-0031492,Ka'imi Fairbairn,K,150.0,fill required K before roster closes
+170,15,2,2,Team 2,Ka'imi Fairbairn,HOU,K,2,STARTER,194.0,12.93,50.0,150.0,15,10,ACT,00-0032726,HOU DST,DEF,148.0,fill required K before roster closes
+171,15,3,3,Team 3,HOU DST,HOU,DEF,1,STARTER,168.0,9.88,48.0,148.0,17,0,ACT,DST-HOU,SEA DST,DEF,148.0,fill required DEF before roster closes
+172,15,4,4,Team 4,SEA DST,SEA,DEF,2,STARTER,168.0,9.88,48.0,148.0,17,0,ACT,DST-SEA,Brandon Aubrey,K,143.0,fill required DEF before roster closes
+173,15,5,5,Team 5,Brandon Aubrey,DAL,K,3,STARTER,187.0,11.0,43.0,143.0,17,4,ACT,00-0037692,Cameron Dicker,K,126.0,fill required K before roster closes
+174,15,6,6,Team 6,Cameron Dicker,LAC,K,4,STARTER,170.0,10.0,26.0,126.0,17,4,ACT,00-0037224,DEN DST,DEF,125.0,fill required K before roster closes
+175,15,7,7,Team 7,DEN DST,DEN,DEF,3,STARTER,145.0,8.53,25.0,125.0,17,0,ACT,DST-DEN,Cam Little,K,120.0,fill required DEF before roster closes
+176,15,8,8,Team 8,Cam Little,JAX,K,5,STARTER,164.0,9.65,20.0,120.0,17,2,ACT,00-0039409,JAX DST,DEF,120.0,fill required K before roster closes
+177,15,9,9,Team 9,JAX DST,JAX,DEF,4,STARTER,140.0,8.24,20.0,120.0,17,0,ACT,DST-JAX,CLE DST,DEF,117.0,fill required DEF before roster closes
+178,15,10,10,Team 10,CLE DST,CLE,DEF,5,STARTER,137.0,8.06,17.0,117.0,17,0,ACT,DST-CLE,Will Reichard,K,115.0,fill required DEF before roster closes
+179,15,11,11,Team 11,Will Reichard,MIN,K,6,STARTER,159.0,9.35,15.0,115.0,17,2,ACT,00-0039404,MIN DST,DEF,115.0,fill required K before roster closes
+180,15,12,12,Team 12,MIN DST,MIN,DEF,6,STARTER,135.0,7.94,15.0,115.0,17,0,ACT,DST-MIN,Chase McLaughlin,K,112.0,fill required DEF before roster closes
+181,16,1,12,Team 12,Chase McLaughlin,TB,K,7,STARTER,156.0,9.18,12.0,112.0,17,7,ACT,00-0035358,Jake Bates,K,108.0,fill required K before roster closes
+182,16,2,11,Team 11,PIT DST,PIT,DEF,7,STARTER,129.0,7.59,9.0,109.0,17,0,ACT,DST-PIT,LA DST,DEF,108.0,fill required DEF before roster closes
+183,16,3,10,Team 10,Jake Bates,DET,K,8,STARTER,152.0,8.94,8.0,108.0,17,3,ACT,00-0039172,Chris Boswell,K,107.0,fill required K before roster closes
+184,16,4,9,Team 9,Chris Boswell,PIT,K,9,STARTER,151.0,8.88,7.0,107.0,17,12,ACT,00-0031136,Harrison Butker,K,105.0,fill required K before roster closes
+185,16,5,8,Team 8,LA DST,LA,DEF,8,STARTER,128.0,7.53,8.0,108.0,17,0,ACT,DST-LA,ATL DST,DEF,101.0,fill required DEF before roster closes
+186,16,6,7,Team 7,Harrison Butker,KC,K,10,STARTER,149.0,8.76,5.0,105.0,17,9,ACT,00-0033303,Andy Borregales,K,105.0,fill required K before roster closes
+187,16,7,6,Team 6,ATL DST,ATL,DEF,9,STARTER,121.0,7.12,1.0,101.0,17,0,ACT,DST-ATL,NE DST,DEF,101.0,fill required DEF before roster closes
+188,16,8,5,Team 5,NE DST,NE,DEF,10,STARTER,121.0,7.12,1.0,101.0,17,0,ACT,DST-NE,PHI DST,DEF,101.0,fill required DEF before roster closes
+189,16,9,4,Team 4,Andy Borregales,NE,K,11,STARTER,149.0,8.76,5.0,105.0,17,1,ACT,00-0040200,Tyler Loop,K,100.0,fill required K before roster closes
+190,16,10,3,Team 3,Tyler Loop,BAL,K,12,STARTER,144.0,8.47,0.0,100.0,17,1,ACT,00-0040074,Eddy Pineiro,K,96.0,fill required K before roster closes
+191,16,11,2,Team 2,PHI DST,PHI,DEF,11,STARTER,121.0,7.12,1.0,101.0,17,0,ACT,DST-PHI,CHI DST,DEF,100.0,fill required DEF before roster closes
+192,16,12,1,Team 1,CHI DST,CHI,DEF,12,STARTER,120.0,7.06,0.0,100.0,17,0,ACT,DST-CHI,NO DST,DEF,99.0,fill required DEF before roster closes

@@ -1,0 +1,37 @@
+{
+  "skills": {
+    "preset-mcp": {
+      "commit": "838f0a408dc1a50adc94175b387550c81371554e",
+      "computedHash": "9890e591b7e4e03ffeb44264041f125e356c59f8aa8276684eedb3d8ccdcbc6b",
+      "installMode": "copy",
+      "skillPath": "plugins/preset-mcp-skills/skills/preset-mcp/SKILL.md",
+      "source": "preset-io/agent-skills",
+      "sourceType": "github"
+    },
+    "preset-mcp-dashboard": {
+      "commit": "838f0a408dc1a50adc94175b387550c81371554e",
+      "computedHash": "d062c4946461d744764b2687f164f7ee70aaddb437e49d17237a523b9132540a",
+      "installMode": "copy",
+      "skillPath": "plugins/preset-mcp-skills/skills/preset-mcp-dashboard/SKILL.md",
+      "source": "preset-io/agent-skills",
+      "sourceType": "github"
+    },
+    "preset-mcp-discovery": {
+      "commit": "838f0a408dc1a50adc94175b387550c81371554e",
+      "computedHash": "3d8b1fdd19422c26f0daab122aa13118de96273e9ab7ee39dd3b16fc8abf0dff",
+      "installMode": "copy",
+      "skillPath": "plugins/preset-mcp-skills/skills/preset-mcp-discovery/SKILL.md",
+      "source": "preset-io/agent-skills",
+      "sourceType": "github"
+    },
+    "preset-mcp-visualization": {
+      "commit": "838f0a408dc1a50adc94175b387550c81371554e",
+      "computedHash": "f491c0b70ccb373fc929b1222374995a1dbaa7a8bf4f439025b8144e42152837",
+      "installMode": "copy",
+      "skillPath": "plugins/preset-mcp-skills/skills/preset-mcp-visualization/SKILL.md",
+      "source": "preset-io/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

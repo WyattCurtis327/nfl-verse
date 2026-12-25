@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: sem_team
+    description: Franchise dimension for dashboards.
+    columns: &meta_columns
+      - name: meta_source_system_code
+        description: Source system code propagated from Gold.
+      - name: meta_source_table
+        description: Source table or model that produced the row.
+      - name: meta_load_ts
+        description: Latest source load timestamp on the row. Incremental jobs can filter on this date.
+        tests:
+          - not_null
+  - name: sem_date
+    description: Calendar spine for dashboards.
+    columns: *meta_columns
+  - name: sem_player
+    description: Player dimension with current roster team.
+    columns: *meta_columns
+  - name: sem_player_season
+    description: Roster snapshots by season and week.
+    columns: *meta_columns
+  - name: sem_game
+    description: Game dimension.
+    columns: *meta_columns
+  - name: sem_game_result
+    description: Completed games with final scores.
+    columns: *meta_columns
+  - name: sem_team_game
+    description: Team-game facts. Filter game_type = REG for regular season. Recompute rates as SUM/SUM.
+    columns: *meta_columns
+  - name: sem_player_game
+    description: >
+      Player-game facts. game_team is the team at game time.
+      current_team is the latest roster team. Group by either.
+    columns: *meta_columns
+  - name: sem_team_season
+    description: Regular-season team rollup with play-weighted rates.
+    columns: *meta_columns
+  - name: sem_team_week
+    description: Regular-season weekly team rates.
+    columns: *meta_columns
+  - name: sem_team_game_net
+    description: Team-game offense, defense, and net EPA.
+    columns: *meta_columns
+  - name: sem_game_line
+    description: Live and closing betting lines.
+    columns: *meta_columns
+  - name: sem_game_line_long
+    description: Long-format live lines.
+    columns: *meta_columns
+  - name: sem_game_prediction
+    description: Latest prediction snapshot.
+    columns: *meta_columns
+  - name: sem_prediction_grade
+    description: ATS and total grades.
+    columns: *meta_columns
+  - name: sem_nfelo_rating
+    description: nfelo team ratings.
+    columns: *meta_columns
+  - name: sem_nfelo_game
+    description: nfelo per-game lines.
+    columns: *meta_columns
+  - name: sem_pick
+    description: Ensemble picks at or above the confidence threshold.
+    columns: *meta_columns
+  - name: sem_unit_flag
+    description: Team/unit matchup flags.
+    columns: *meta_columns
