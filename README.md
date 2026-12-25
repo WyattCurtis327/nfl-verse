@@ -8,7 +8,7 @@ Local NFL warehouse and prediction engine. No Databricks. Landing parquet lives 
 | --- | --- |
 | `data/landing/` | Parquet sources: `pbp/`, `schedules/`, `rosters/`, `odds/`, `nfelo/`, `board/` |
 | `data/warehouse/nflverse.duckdb` | Host DuckDB Gold catalog (dbt) |
-| `data/jobs/` | Refresh-data UI job state |
+| `data/jobs/` | Refresh-data UI job state (gitignored except `.gitkeep`) |
 | `artifacts/runs/` | Timestamped pick CSVs from `weekly.predict` / `weekly.walkforward` |
 | `artifacts/walkforward/` | Walk-forward parquet (not a DuckDB source) |
 | `artifacts/fantasy/` | Generated fantasy rank CSVs |

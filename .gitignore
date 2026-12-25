@@ -19,7 +19,8 @@ data/landing/nfelo/*
 !data/landing/nfelo/.gitkeep
 data/landing/board/*
 !data/landing/board/.gitkeep
-data/jobs/*.log
+data/jobs/*
+!data/jobs/.gitkeep
 data/warehouse/*.duckdb
 data/warehouse/*.duckdb.wal
 !data/warehouse/.gitkeep
@@ -27,6 +28,7 @@ artifacts/**/*.parquet
 artifacts/**/*.csv
 !artifacts/**/.gitkeep
 .ipynb_checkpoints/
+.superpowers/
 target/
 dbt_packages/
 logs/
