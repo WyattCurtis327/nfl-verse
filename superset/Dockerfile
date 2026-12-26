@@ -27,7 +27,8 @@ COPY superset/superset_config.py /app/pythonpath/superset_config.py
 COPY superset/docker-init.sh /app/docker-init.sh
 
 RUN chmod +x /app/docker-init.sh \
-    && mkdir -p /app/nflverse/analytics /app/pythonpath
+    && mkdir -p /app/nflverse/analytics /app/nflverse/target /app/nflverse/logs /app/pythonpath \
+    && chown -R superset:superset /app/nflverse /app/pythonpath
 
 ENV PYTHONPATH="/app/pythonpath:/app/nflverse:${PYTHONPATH}"
 ENV SUPERSET_CONFIG_PATH=/app/pythonpath/superset_config.py

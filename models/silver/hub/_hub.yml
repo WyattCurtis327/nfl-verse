@@ -74,7 +74,7 @@ models:
       - name: position
         description: Roster position.
       - name: meta_source_system_code
-        description: Source system code propagated from roster Silver Source.
+        description: Source system code propagated from roster Bronze.
       - name: meta_source_table
         description: Source table that produced the row.
       - name: meta_load_ts
@@ -111,7 +111,7 @@ models:
       - name: metric_date
         description: Game date from gameday when present, otherwise a week-based fallback.
       - name: meta_source_system_code
-        description: Source system code propagated from schedule Silver Source.
+        description: Source system code propagated from schedule Bronze.
       - name: meta_source_table
         description: Source table that produced the row.
       - name: meta_load_ts

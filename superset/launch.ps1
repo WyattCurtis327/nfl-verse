@@ -123,4 +123,4 @@ $opened = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Argument
 if ($opened.ReturnValue -ne 0) {
     throw "Could not open $Url (Win32 error $($opened.ReturnValue))."
 }
-Write-Host "Superset is up. Dashboards: Explore, Efficiency, Board, Recommendations. SQL Lab is in the menu."
+Write-Host "Superset is up. Dashboard: Game roster form. SQL Lab is in the menu."

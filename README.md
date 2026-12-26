@@ -20,7 +20,7 @@ Landing is what dbt reads. Artifacts are inspect-later dumps and are gitignored 
 
 ## Target architecture
 
-Data flows one way: weekly CLIs land parquet and rebuild the warehouse, dbt models Silver Source, hubs, spokes, Gold, then semantic views and MetricFlow. Consumers read only the layer they are allowed to read.
+Data flows one way: weekly CLIs land parquet and rebuild the warehouse, dbt models Bronze, Silver hubs and spokes, Gold, then semantic views and MetricFlow. Consumers read only the layer they are allowed to read.
 
 ```mermaid
 flowchart TB
@@ -32,9 +32,9 @@ flowchart TB
  end
 
  subgraph warehouse["data/warehouse/nflverse.duckdb"]
- silverSrc["Silver Source<br/>schema silver_src<br/>slv_*"]
- hubs["Hubs<br/>schema silver_udm<br/>slv_conf_*_hb<br/>team xref: legacy codes → team_key"]
- spokes["Spokes<br/>schema silver_udm<br/>slv_*_sp"]
+ bronze["Bronze<br/>schema bronze<br/>slv_*"]
+ hubs["Hubs<br/>schema silver<br/>slv_conf_*_hb<br/>team xref: legacy codes → team_key"]
+ spokes["Spokes<br/>schema silver<br/>slv_*_sp"]
  gold["Gold<br/>schema gold<br/>dim_ / fact_<br/>row metadata"]
  semantic["Semantic views<br/>schema semantic<br/>sem_*"]
  mf["MetricFlow metrics<br/>on Gold"]
@@ -49,11 +49,11 @@ flowchart TB
  weekly -->|download and write board parquet| landing
  weekly -->|dbt build| warehouse
  weekly -.->|inspect-later dumps| artifacts
- landing --> silverSrc
- seeds --> silverSrc
+ landing --> bronze
+ seeds --> bronze
  seeds --> hubs
- silverSrc --> hubs
- silverSrc --> spokes
+ bronze --> hubs
+ bronze --> spokes
  hubs --> spokes
  hubs --> gold
  spokes --> gold
@@ -66,10 +66,10 @@ flowchart TB
 
 | Layer | May read |
 |---|---|
-| Silver Source (`slv_*`) | sources and seeds only |
-| Hubs (`*_hb`) | `silver_src`, `silver_udm`, seeds |
-| Spokes (`*_sp`) | `silver_src`, `silver_udm` |
-| Gold (`dim_`, `fact_`) | `silver_udm` only |
+| Bronze (`slv_*`) | sources and seeds only |
+| Hubs (`*_hb`) | `bronze`, `silver`, seeds |
+| Spokes (`*_sp`) | `bronze`, `silver` |
+| Gold (`dim_`, `fact_`) | `silver` only |
 | Semantic (`sem_*`) and MetricFlow | Gold only |
 | API, predictions, notebooks | Gold `dim_` / `fact_` |
 | Superset | `sem_*` views |
@@ -184,18 +184,14 @@ Optional: copy `superset/.env.example` to `superset/.env` and set `ADMIN_PASSWOR
 
 Stop the stack: `docker compose -f superset/docker-compose.yml down`
 
-Refresh data is also at http://127.0.0.1:8000 (the launch script starts it). Buttons: Refresh data (`python -m weekly.update`), Predict, Grade, Rebuild views. One job at a time. Past-season PBP parquet already on disk is skipped.
+Refresh data is also at http://127.0.0.1:8000 (the launch script starts it). The Game roster form dashboard has an **Admin** tab that embeds that page. Buttons refresh all sources or one source (play-by-play, schedules, rosters, odds, nfelo), plus Predict, Grade, and Rebuild views. One job at a time. Past-season PBP parquet already on disk is skipped.
 
-Each seeded dashboard also links here. After a successful job, views in the Superset container are rebuilt when Docker Compose is up.
+After a successful job, views in the Superset container are rebuilt when Docker Compose is up.
 
 | Dashboard | What it is |
 | --- | --- |
-| NFL team dashboard | Regular-season scoring margin, offensive and defensive EPA, pass versus rush, weekly net EPA, season stat line. Open `/superset/dashboard/nfl-teams/` |
-| Explore | Stats-season points / EPA / net |
-| Efficiency | Net EPA by team |
-| Player stats | Player totals grouped by team at game time, and by current roster team. Open `/superset/dashboard/player-stats/` |
-| Board | Live lines, latest picks, ATS / O-U grades |
-| Recommendations | Plays (ensemble confidence ≥ 0.55) and team/unit flags |
+| Game roster form | Select a game, see both clubs' season rosters, and read each player's previous 12 appearances. Inactive `INA` players are flagged and hidden by default. Open `/superset/dashboard/game-roster-form/` |
+| Admin | Dashboard tab that refreshes landing sources and rebuilds views. Same controls as http://127.0.0.1:8000 |
 | SQL Lab | Ad-hoc SELECT on the semantic views (`sem_*`) |
 
 ## Commands
@@ -237,9 +233,9 @@ Models: `monte_carlo`, `poisson`, `elo`, `epa_margin`, `line_relative`, `shrinka
 
 ## DuckDB Gold tables
 
-Warehouse SQL lives in the dbt project at the repo root (`dbt_project.yml`). Layers follow SUDM: Silver Source (`slv_*`), hubs (`*_hb`) and spokes (`*_sp`), then Gold (`dim_` / `fact_`), then semantic views (`sem_*`). `python -m weekly.setup_duckdb` runs `dbt build` against `data/warehouse/nflverse.duckdb`. The API and prediction models read Gold. Superset reads the `semantic` schema only. MetricFlow metrics sit on Gold facts; query them with `mf query` after a build. Superset dataset metrics use the same names and SUM/SUM formulas.
+Warehouse SQL lives in the dbt project at the repo root (`dbt_project.yml`). Layers follow the same hub-and-spoke strategy: Bronze (`slv_*`), Silver hubs (`*_hb`) and spokes (`*_sp`), then Gold (`dim_` / `fact_`), then semantic views (`sem_*`). `python -m weekly.setup_duckdb` runs `dbt build` against `data/warehouse/nflverse.duckdb`. The API and prediction models read Gold. Superset reads the `semantic` schema only. MetricFlow metrics sit on Gold facts; query them with `mf query` after a build. Superset dataset metrics use the same names and SUM/SUM formulas.
 
-Connect with `duckdb.connect(r"data/warehouse/nflverse.duckdb")` then `SET search_path = 'semantic,gold,silver_udm,silver_src,main'`.
+Connect with `duckdb.connect(r"data/warehouse/nflverse.duckdb")` then `SET search_path = 'semantic,gold,silver,bronze,main'`.
 
 | Table | What it is | How it stays current |
 | --- | --- | --- |
@@ -261,10 +257,13 @@ Connect with `duckdb.connect(r"data/warehouse/nflverse.duckdb")` then `SET searc
 | `fact_team_season` / `fact_team_week` | Regular-season rollups | `weekly.setup_duckdb` |
 | `fact_pick` | Ensemble plays at or above the confidence threshold | `weekly.setup_duckdb` |
 | `fact_unit_flag` | Team offense / defense / net notes versus this week's opponent | `weekly.setup_duckdb` |
+| `fact_game_roster_form` | Season-roster players for a game, with each player's previous 12 appearances before kickoff | `weekly.setup_duckdb` |
 
 `spread_line` / `home_spread` is the **home** spread. Negative means the home team is favored.
 
 `sem_player_game` carries `game_team` (team at kickoff) and `current_team` (latest roster). Group by either.
+
+`sem_game_roster_form` is the dashboard dataset. Every game in a season uses that season's roster file. `is_inactive` is true only when roster status is `INA`.
 
 `fact_team_game` is one game each. A rate on the table is that game only. For a season, add the counting columns back up and filter `game_type = 'REG'` when you want the regular season:
 
@@ -286,7 +285,7 @@ Same queries (plus last-season EPA tables) live in `analysis.ipynb`. From a scri
 import duckdb
 
 con = duckdb.connect(r"data/warehouse/nflverse.duckdb")
-con.execute("SET search_path = 'semantic,gold,silver_udm,silver_src,main'")
+con.execute("SET search_path = 'semantic,gold,silver,bronze,main'")
 
 # This week's DraftKings board
 con.sql("""

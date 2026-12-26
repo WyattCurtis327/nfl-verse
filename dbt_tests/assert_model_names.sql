@@ -6,11 +6,11 @@
         {% set folders = node.fqn[1:-1] %}
         {% set layer = folders[0] if folders else none %}
         {% set name = node.name %}
-        {% if layer == 'silver_src' %}
+        {% if layer == 'bronze' %}
             {% if not name.startswith('slv_') or name.endswith('_hb') or name.endswith('_sp') %}
-                {% set ns.violations = ns.violations + [name ~ ' silver_src name'] %}
+                {% set ns.violations = ns.violations + [name ~ ' bronze name'] %}
             {% endif %}
-        {% elif layer == 'silver_udm' %}
+        {% elif layer == 'silver' %}
             {% if 'hub' in folders %}
                 {% if not name.startswith('slv_conf_') or not name.endswith('_hb') %}
                     {% set ns.violations = ns.violations + [name ~ ' hub name'] %}
@@ -20,7 +20,7 @@
                     {% set ns.violations = ns.violations + [name ~ ' spoke name'] %}
                 {% endif %}
             {% else %}
-                {% set ns.violations = ns.violations + [name ~ ' silver_udm folder'] %}
+                {% set ns.violations = ns.violations + [name ~ ' silver folder'] %}
             {% endif %}
         {% elif layer == 'gold' %}
             {% if not name.startswith('dim_') and not name.startswith('fact_') %}

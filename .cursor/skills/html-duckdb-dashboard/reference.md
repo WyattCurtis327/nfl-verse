@@ -1,13 +1,13 @@
 # Warehouse and API
 
-Gold tables registered in `analytics.db.WAREHOUSE_VIEWS` (`dim_*`, `fact_*`). Semantic views (`sem_*`) wrap Gold for Superset. `GET /api/meta` reports each Gold table as a row count or `null` when the table is absent. Rebuild with `python -m weekly.setup_duckdb` (dbt). DuckDB sessions need `SET search_path = 'semantic,gold,silver_udm,silver_src,main'`.
+Gold tables registered in `analytics.db.WAREHOUSE_VIEWS` (`dim_*`, `fact_*`). Semantic views (`sem_*`) wrap Gold for Superset. `GET /api/meta` reports each Gold table as a row count or `null` when the table is absent. Rebuild with `python -m weekly.setup_duckdb` (dbt). DuckDB sessions need `SET search_path = 'semantic,gold,silver,bronze,main'`.
 
 Walk-forward output is parquet at `artifacts/walkforward/walkforward_2025.parquet`, not a view. Do not query it from the dashboard unless a view is added first.
 
 | Page | Where | Grain | Filters |
 | --- | --- | --- | --- | --- |
-| NFL team dashboard | Superset slug `nfl-teams` | `sem_team_game`, `sem_team_season`, `sem_team_week` | season |
-| Player stats | Superset slug `player-stats` | `sem_player_game` | season; group by `game_team` or `current_team` |
+| Game roster form | Superset slug `game-roster-form` | `sem_game_roster_form` | season, week, game, inactive |
+| Admin | Dashboard tab on `game-roster-form` | refresh page at `:8000` | source, rebuild, predict, grade |
 
 The React routes below are retired. Superset is the dashboard.
 

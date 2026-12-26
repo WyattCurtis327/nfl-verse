@@ -33,6 +33,7 @@ GOLD_TABLES: tuple[str, ...] = (
     "fact_nfelo_game",
     "fact_pick",
     "fact_unit_flag",
+    "fact_game_roster_form",
 )
 
 SEMANTIC_VIEWS: tuple[str, ...] = (
@@ -55,10 +56,12 @@ SEMANTIC_VIEWS: tuple[str, ...] = (
     "sem_nfelo_game",
     "sem_pick",
     "sem_unit_flag",
+    "sem_game_roster_form",
 )
 
-SUDM_SCHEMAS: tuple[str, ...] = ("semantic", "gold", "silver_udm", "silver_src", "main")
-SEARCH_PATH = "semantic,gold,silver_udm,silver_src,main"
+SUDM_SCHEMAS: tuple[str, ...] = ("semantic", "gold", "silver", "bronze", "main")
+LEGACY_SCHEMAS: tuple[str, ...] = ("silver_udm", "silver_src")
+SEARCH_PATH = "semantic,gold,silver,bronze,main"
 
 SOURCE_FLAGS: tuple[tuple[str, str, bool], ...] = (
     ("has_pbp", "pbp/play_by_play_*.parquet", True),
@@ -102,12 +105,15 @@ def _drop_stale_relations(db_path: Path) -> None:
     try:
         for schema in SUDM_SCHEMAS:
             con.execute(f"CREATE SCHEMA IF NOT EXISTS {schema}")
+        schemas = SUDM_SCHEMAS + LEGACY_SCHEMAS
+        placeholders = ", ".join("?" for _ in schemas)
         rows = con.execute(
-            """
+            f"""
             SELECT table_schema, table_name, table_type
             FROM information_schema.tables
-            WHERE table_schema IN ('semantic', 'gold', 'silver_udm', 'silver_src', 'main')
-            """
+            WHERE table_schema IN ({placeholders})
+            """,
+            list(schemas),
         ).fetchall()
         for schema, name, typ in rows:
             qualified = f'"{schema}"."{name}"'
@@ -116,6 +122,8 @@ def _drop_stale_relations(db_path: Path) -> None:
                 con.execute(f"DROP VIEW IF EXISTS {qualified} CASCADE")
             else:
                 con.execute(f"DROP TABLE IF EXISTS {qualified} CASCADE")
+        for schema in LEGACY_SCHEMAS:
+            con.execute(f"DROP SCHEMA IF EXISTS {schema} CASCADE")
     finally:
         con.close()
 

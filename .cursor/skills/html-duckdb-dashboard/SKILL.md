@@ -25,23 +25,23 @@ The dashboard is Apache Superset at http://127.0.0.1:8088. Charts are seeded by 
 3. Season rates are play-weighted dataset metrics: `SUM(epa) / SUM(off_epa_plays)`, not an average of per-game rates. Keep those metrics in `analytics/semantic_metrics.py` in tandem with MetricFlow.
 4. Register the `sem_*` name in `DATASETS` in `superset/seed_dashboards.py` and add slices with `chart_form_data`. Use saved metric names, not AVG of a rate column.
 5. Put the slices on a v2 layout with `dashboard_rows`. Widths in a row sum to 12.
-6. Player charts can group by `game_team` (team at kickoff) or `current_team` (latest roster).
+6. The game-preview dashboard reads `sem_game_roster_form` only. Do not compute the last-12 window in chart SQL.
 
-## The NFL team dashboard
+## The game roster form dashboard
 
-Slug `nfl-teams`. Season filter defaults to the latest `sem_team_season.season` when the container database is present.
+Slug `game-roster-form`. Season filter defaults to the latest `sem_game_roster_form.season` when the container database is present.
 
-1. Scoring margin (points for minus points against).
-2. Offensive EPA per play. Higher is better.
-3. Defensive EPA per play. Lower is better.
-4. Pass EPA and rush EPA on one bar chart.
-5. Weekly net EPA heatmap, then the same series as a line.
-6. Season stat line: record, points, EPA, success rate, yards per play, takeaways.
+1. The user selects season, week, and game (away at home).
+2. Every game in a season uses that season's roster file. Kickoff roster is `roster_{season}.parquet`.
+3. Each rostered player's stats are that player's own previous 12 appearances with `metric_date` strictly before kickoff.
+4. Inactive means season-roster `status = 'INA'` only. The Inactive filter defaults to hidden and is clearable.
+5. Layout: away offense, home offense, away defense, home defense. Offense positions are `QB`, `RB`, `FB`, `WR`, `TE`, `OL`, `T`, `G`, `C`, `OT`, `OG`, `K`, `P`, `LS`. Every other position is defense.
+6. The **Admin** tab embeds http://127.0.0.1:8000/?embed=1 so landing sources can be refreshed from the dashboard.
 
 ## Check
 
 `pytest tests/test_seed_dashboards.py tests/test_posix_warehouse.py`
 
-Rebuild so the container picks up the seed: `docker compose -f superset/docker-compose.yml up -d --build`, then recreate `superset-init`. Open http://127.0.0.1:8088/superset/dashboard/nfl-teams/
+Rebuild so the container picks up the seed: `docker compose -f superset/docker-compose.yml up -d --build`, then recreate `superset-init`. Open http://127.0.0.1:8088/superset/dashboard/game-roster-form/
 
 View list: [reference.md](reference.md).
