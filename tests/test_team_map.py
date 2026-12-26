@@ -95,6 +95,7 @@ def test_warehouse_maps_legacy_teams_and_keeps_current(tmp_path: Path) -> None:
                         "team": "ARZ",
                         "full_name": "Arizona Alias",
                         "position": "WR",
+                        "status": "ACT",
                     }
                 ]
             ),

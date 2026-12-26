@@ -235,6 +235,7 @@ def _rosters() -> pd.DataFrame:
                 "team": "SEA",
                 "full_name": "Patrick Test",
                 "position": "QB",
+                "status": "ACT",
             },
             {
                 "gsis_id": "00-QB",
@@ -243,6 +244,7 @@ def _rosters() -> pd.DataFrame:
                 "team": "SEA",
                 "full_name": "Patrick Test",
                 "position": "QB",
+                "status": "ACT",
             },
             {
                 "gsis_id": "00-QB",
@@ -251,6 +253,7 @@ def _rosters() -> pd.DataFrame:
                 "team": "KC",
                 "full_name": "Patrick Test",
                 "position": "QB",
+                "status": "ACT",
             },
             {
                 "gsis_id": "00-D1",
@@ -259,6 +262,7 @@ def _rosters() -> pd.DataFrame:
                 "team": "SF",
                 "full_name": "Defender One",
                 "position": "LB",
+                "status": "ACT",
             },
         ]
     )

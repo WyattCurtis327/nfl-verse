@@ -13,8 +13,8 @@ REQUIRED_META = (
 )
 
 LAYER_PREDICATE = """
-    (table_schema = 'silver_src' AND table_name LIKE 'slv_%')
-    OR (table_schema = 'silver_udm' AND (table_name LIKE '%_hb' OR table_name LIKE '%_sp'))
+    (table_schema = 'bronze' AND table_name LIKE 'slv_%')
+    OR (table_schema = 'silver' AND (table_name LIKE '%_hb' OR table_name LIKE '%_sp'))
     OR (table_schema = 'gold' AND (table_name LIKE 'dim_%' OR table_name LIKE 'fact_%'))
     OR (table_schema = 'semantic' AND table_name LIKE 'sem_%')
 """

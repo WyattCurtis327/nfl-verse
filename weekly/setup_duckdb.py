@@ -110,7 +110,7 @@ def main() -> int:
     print("\nReady. Example:")
     print("  import duckdb")
     print(f'  con = duckdb.connect(r"{DB_PATH}")')
-    print("  con.execute(\"SET search_path = 'semantic,gold,silver_udm,silver_src,main'\")")
+    print("  con.execute(\"SET search_path = 'semantic,gold,silver,bronze,main'\")")
     print('  con.sql("SELECT * FROM fact_game_line LIMIT 10").show()')
     return 0
 

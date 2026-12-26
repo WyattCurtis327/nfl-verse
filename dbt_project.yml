@@ -32,11 +32,11 @@ vars:
 models:
   nflverse:
     +materialized: view
-    silver_src:
-      +schema: silver_src
+    bronze:
+      +schema: bronze
       +materialized: view
-    silver_udm:
-      +schema: silver_udm
+    silver:
+      +schema: silver
       +materialized: view
     gold:
       +schema: gold
@@ -47,8 +47,8 @@ models:
 
 seeds:
   nflverse:
-    silver_udm:
-      +schema: silver_udm
+    silver:
+      +schema: silver
 
 # Fusion still emits metric nodes when the semantic model is disabled.
 # Keep EPA metrics off unless play-by-play is present.

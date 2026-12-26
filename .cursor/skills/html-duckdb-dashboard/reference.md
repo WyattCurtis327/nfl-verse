@@ -1,6 +1,6 @@
 # Warehouse and API
 
-Gold tables registered in `analytics.db.WAREHOUSE_VIEWS` (`dim_*`, `fact_*`). Semantic views (`sem_*`) wrap Gold for Superset. `GET /api/meta` reports each Gold table as a row count or `null` when the table is absent. Rebuild with `python -m weekly.setup_duckdb` (dbt). DuckDB sessions need `SET search_path = 'semantic,gold,silver_udm,silver_src,main'`.
+Gold tables registered in `analytics.db.WAREHOUSE_VIEWS` (`dim_*`, `fact_*`). Semantic views (`sem_*`) wrap Gold for Superset. `GET /api/meta` reports each Gold table as a row count or `null` when the table is absent. Rebuild with `python -m weekly.setup_duckdb` (dbt). DuckDB sessions need `SET search_path = 'semantic,gold,silver,bronze,main'`.
 
 Walk-forward output is parquet at `artifacts/walkforward/walkforward_2025.parquet`, not a view. Do not query it from the dashboard unless a view is added first.
 

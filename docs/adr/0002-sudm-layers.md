@@ -14,15 +14,15 @@ The [SUDM Engineering Methodology Standard v0.3](file:///C:/Users/wyatt/OneDrive
 
 ## Decision
 
-Layers, folders, and names follow SUDM. Data flows one way. The API and prediction models read Gold. Superset reads semantic views.
+Layers keep the SUDM hub-and-spoke strategy. Folders and schemas use Bronze then Silver. Data flows one way. The API and prediction models read Gold. Superset reads semantic views.
 
 | Layer | Folder | Schema | Naming | May read |
 |---|---|---|---|---|
 | Landing | parquet under `data/landing/` (sources) | n/a | file names | n/a |
-| Silver Source | `models/silver_src/` | `silver_src` | `slv_<source>_<table>` | sources and seeds only |
-| Hubs | `models/silver_udm/hub/` | `silver_udm` | `slv_conf_<name>_hb` | `silver_src`, `silver_udm`, seeds |
-| Spokes | `models/silver_udm/spoke/` | `silver_udm` | `slv[_conf]_<name>_sp` | `silver_src`, `silver_udm` |
-| Gold | `models/gold/` | `gold` | `dim_`, `fact_` | `silver_udm` only |
+| Bronze | `models/bronze/` | `bronze` | `slv_<source>_<table>` | sources and seeds only |
+| Hubs | `models/silver/hub/` | `silver` | `slv_conf_<name>_hb` | `bronze`, `silver`, seeds |
+| Spokes | `models/silver/spoke/` | `silver` | `slv[_conf]_<name>_sp` | `bronze`, `silver` |
+| Gold | `models/gold/` | `gold` | `dim_`, `fact_` | `silver` only |
 | Semantic | `models/semantic/` plus MetricFlow on Gold | `semantic` | `sem_*` views; existing metric names | Gold only |
 
 `generate_schema_name` writes the custom schema as-is (not `main_gold`). DuckDB connections set `search_path` to `semantic` first, then `gold`.

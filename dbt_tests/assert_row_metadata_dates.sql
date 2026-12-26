@@ -3,10 +3,10 @@
 with relations as (
     select table_schema, table_name
     from information_schema.tables
-    where table_schema in ('silver_src', 'silver_udm', 'gold', 'semantic')
+    where table_schema in ('bronze', 'silver', 'gold', 'semantic')
       and (
-            (table_schema = 'silver_src' and table_name like 'slv_%')
-         or (table_schema = 'silver_udm' and (table_name like '%_hb' or table_name like '%_sp'))
+            (table_schema = 'bronze' and table_name like 'slv_%')
+         or (table_schema = 'silver' and (table_name like '%_hb' or table_name like '%_sp'))
          or (table_schema = 'gold' and (table_name like 'dim_%' or table_name like 'fact_%'))
          or (table_schema = 'semantic' and table_name like 'sem_%')
       )

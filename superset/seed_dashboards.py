@@ -509,7 +509,7 @@ def _latest_season() -> int | None:
 
     con = duckdb.connect(path, read_only=True)
     try:
-        con.execute("SET search_path = 'semantic,gold,silver_udm,silver_src,main'")
+        con.execute("SET search_path = 'semantic,gold,silver,bronze,main'")
         row = con.execute("SELECT MAX(season) FROM sem_game_roster_form").fetchone()
     except Exception:  # noqa: BLE001
         return None

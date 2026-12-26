@@ -7,7 +7,7 @@ from tests.test_semantic_views import _pbp, _rosters, _schedules
 from tests.warehouse import write_parquet
 
 
-def test_gold_play_and_game_counts_match_silver_source(tmp_path: Path) -> None:
+def test_gold_play_and_game_counts_match_bronze(tmp_path: Path) -> None:
     write_parquet(tmp_path / "pbp" / "play_by_play_2025.parquet", _pbp())
     write_parquet(tmp_path / "schedules" / "games.parquet", _schedules())
     write_parquet(tmp_path / "rosters" / "roster_2025.parquet", _rosters())
@@ -23,7 +23,7 @@ def test_gold_play_and_game_counts_match_silver_source(tmp_path: Path) -> None:
             """
             SELECT
                 (SELECT COUNT(*) FROM gold.fact_play) AS gold_plays,
-                (SELECT COUNT(*) FROM silver_src.slv_nflverse_pbp) AS silver_plays
+                (SELECT COUNT(*) FROM bronze.slv_nflverse_pbp) AS bronze_plays
             """
         ).fetchone()
         assert plays[0] == plays[1]
@@ -33,7 +33,7 @@ def test_gold_play_and_game_counts_match_silver_source(tmp_path: Path) -> None:
             """
             SELECT
                 (SELECT COUNT(*) FROM gold.dim_game) AS gold_games,
-                (SELECT COUNT(*) FROM silver_src.slv_nflverse_schedules) AS silver_games
+                (SELECT COUNT(*) FROM bronze.slv_nflverse_schedules) AS bronze_games
             """
         ).fetchone()
         assert games[0] == games[1]

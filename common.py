@@ -93,7 +93,7 @@ TEAM_NAME_TO_ABBR: dict[str, str] = {
 @lru_cache(maxsize=1)
 def team_source_to_key() -> dict[str, str]:
     """Legacy and current source abbreviations mapped onto the current franchise key."""
-    path = ROOT / "seeds" / "silver_udm" / "slv_seed_ref_team_map.csv"
+    path = ROOT / "seeds" / "silver" / "slv_seed_ref_team_map.csv"
     mapping: dict[str, str] = {}
     with path.open(encoding="utf-8", newline="") as handle:
         for row in csv.DictReader(handle):

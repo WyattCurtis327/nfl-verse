@@ -2,14 +2,14 @@ version: 2
 
 models:
   - name: slv_nflverse_play_sp
-    description: One row per play, typed from Silver Source, with is_scrimmage_play.
+    description: One row per play, typed from Bronze, with is_scrimmage_play.
     columns:
       - name: game_id
         description: nflverse game identifier.
       - name: is_scrimmage_play
         description: True when play_type is pass or run.
       - name: meta_source_system_code
-        description: Source system code propagated from Silver Source.
+        description: Source system code propagated from Bronze.
       - name: meta_source_table
         description: Source table that produced the row.
       - name: meta_load_ts
@@ -18,7 +18,7 @@ models:
           - not_null
 
   - name: slv_nflverse_player_season_sp
-    description: Roster snapshots from Silver Source, one row per source roster record.
+    description: Roster snapshots from Bronze, one row per source roster record.
     columns:
       - name: gsis_id
         description: GSIS player identifier.
@@ -26,7 +26,7 @@ models:
       - name: season
         description: Roster season.
       - name: meta_source_system_code
-        description: Source system code propagated from Silver Source.
+        description: Source system code propagated from Bronze.
       - name: meta_source_table
         description: Source table that produced the row.
       - name: meta_load_ts
@@ -181,7 +181,7 @@ models:
       - name: model_id
         description: Graded model identifier.
       - name: meta_source_system_code
-        description: Source system code propagated from Silver Source.
+        description: Source system code propagated from Bronze.
       - name: meta_source_table
         description: Source table that produced the row.
       - name: meta_load_ts
@@ -190,12 +190,12 @@ models:
           - not_null
 
   - name: slv_nflverse_closing_line_sp
-    description: Historical closing lines, typed from Silver Source.
+    description: Historical closing lines, typed from Bronze.
     columns:
       - name: game_id
         description: Game identifier when present.
       - name: meta_source_system_code
-        description: Source system code propagated from Silver Source.
+        description: Source system code propagated from Bronze.
       - name: meta_source_table
         description: Source table that produced the row.
       - name: meta_load_ts
@@ -209,7 +209,7 @@ models:
       - name: bookmaker
         description: Sportsbook key.
       - name: meta_source_system_code
-        description: Source system code propagated from Silver Source.
+        description: Source system code propagated from Bronze.
       - name: meta_source_table
         description: Source table that produced the row.
       - name: meta_load_ts
@@ -223,7 +223,7 @@ models:
       - name: game_id
         description: Game identifier when present.
       - name: meta_source_system_code
-        description: Source system code propagated from Silver Source.
+        description: Source system code propagated from Bronze.
       - name: meta_source_table
         description: Source table that produced the row.
       - name: meta_load_ts
@@ -237,7 +237,7 @@ models:
       - name: team
         description: Team abbreviation.
       - name: meta_source_system_code
-        description: Source system code propagated from Silver Source.
+        description: Source system code propagated from Bronze.
       - name: meta_source_table
         description: Source table that produced the row.
       - name: meta_load_ts
@@ -251,7 +251,7 @@ models:
       - name: game_id
         description: Game identifier when present.
       - name: meta_source_system_code
-        description: Source system code propagated from Silver Source.
+        description: Source system code propagated from Bronze.
       - name: meta_source_table
         description: Source table that produced the row.
       - name: meta_load_ts
@@ -265,7 +265,7 @@ models:
       - name: model_id
         description: Prediction model identifier.
       - name: meta_source_system_code
-        description: Source system code propagated from Silver Source.
+        description: Source system code propagated from Bronze.
       - name: meta_source_table
         description: Source table that produced the row.
       - name: meta_load_ts
