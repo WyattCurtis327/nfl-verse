@@ -10,15 +10,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "superset"))
 
 from seed_dashboards import (  # noqa: E402
     DATASETS,
+    NFL_TEAM_COLORS,
     OFFENSE_POSITIONS,
     SEMANTIC_SCHEMA,
     chart_form_data,
+    dashboard_label_colors,
     dashboard_position,
     dashboard_rows,
     dashboard_tabs,
     inactive_filter,
+    formula_annotation,
+    model_bar_params,
+    pass_rush_params,
+    player_bubble_params,
+    roster_table_params,
     saved_metric,
     season_filter,
+    team_quadrant_params,
+    weekly_heatmap_params,
 )
 
 
@@ -130,3 +139,52 @@ def test_dashboard_tabs_include_admin_refresh():
     assert "http://127.0.0.1:8000/?embed=1" in markdown
     assert layout["TAB-admin"]["children"] == ["ROW-admin"]
     assert layout["TAB-preview"]["children"] == ["ROW-1"]
+
+
+def test_label_colors_cover_every_franchise():
+    assert len(NFL_TEAM_COLORS) == 32
+    assert NFL_TEAM_COLORS["KC"] == "#E31837"
+    assert NFL_TEAM_COLORS["LA"] == "#003594"
+    colors = dashboard_label_colors()
+    assert colors["PHI"] == "#004C54"
+    assert colors["pass_epa_per_play"] == "#2563EB"
+
+
+def test_quadrant_uses_saved_play_weighted_metrics():
+    params = team_quadrant_params()
+    assert params["x"] == "off_epa_per_play"
+    assert params["y"] == "def_epa_saved"
+    assert params["series"] == "team"
+    assert params["adhoc_filters"][0]["comparator"] == "REG"
+    heatmap = weekly_heatmap_params()
+    assert heatmap["metric"] == "week_net_epa"
+    assert heatmap["linear_color_scheme"] == "schemeRdYlGn"
+    assert heatmap["groupby"] == "team"
+
+
+def test_formula_lines_include_show_markers():
+    layer = formula_annotation("Even", "0")
+    assert layer["showMarkers"] is False
+    assert pass_rush_params(defense=False)["annotation_layers"][0]["showMarkers"] is False
+    assert model_bar_params()["annotation_layers"][0]["showMarkers"] is False
+
+
+def test_roster_tables_tint_epa_and_bar_volume():
+    offense = roster_table_params(True, False)
+    assert "epa_per_carry" in offense["metrics"]
+    assert offense["column_config"]["player_rushing_yards"]["showCellBars"] is True
+    tinted = {rule["column"] for rule in offense["conditional_formatting"]}
+    assert tinted == {"epa_per_dropback", "epa_per_carry", "epa_per_target"}
+    defense = roster_table_params(False, True)
+    assert defense["column_config"]["tackles"]["showCellBars"] is True
+    assert defense["conditional_formatting"] == []
+
+
+def test_player_bubbles_require_a_season_sample():
+    qb = player_bubble_params("qb")
+    assert qb["entity"] == "player"
+    assert qb["series"] == "current_team_key"
+    having = [item["sqlExpression"] for item in qb["adhoc_filters"] if item["clause"] == "HAVING"]
+    assert having == ["SUM(dropbacks) >= 100"]
+    receivers = player_bubble_params("receiver")
+    assert "SUM(targets) >= 35" in receivers["adhoc_filters"][2]["sqlExpression"]

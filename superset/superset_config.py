@@ -46,3 +46,22 @@ EXPLORE_FORM_DATA_CACHE_CONFIG = {
     **CACHE_CONFIG,
     "CACHE_KEY_PREFIX": "superset_explore_",
 }
+
+
+def _install_duckdb_search_path() -> None:
+    """Point each SQL Lab session at the schema selected in the dropdown.
+
+    The dropdown value is catalog.schema (nflverse.semantic). DuckDB does not
+    switch to it on its own, so unqualified names such as sem_game look in main.
+    """
+    from duckdb_session import search_path_prequery
+    from superset.db_engine_specs.duckdb import DuckDBEngineSpec
+
+    def get_prequeries(cls, database, catalog=None, schema=None):  # noqa: ARG001
+        return [search_path_prequery(schema)]
+
+    DuckDBEngineSpec.get_prequeries = classmethod(get_prequeries)
+    DuckDBEngineSpec.supports_dynamic_schema = True
+
+
+_install_duckdb_search_path()

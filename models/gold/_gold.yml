@@ -376,6 +376,13 @@ models:
         description: Lower is better. Play-weighted, not an average of game rates.
         numerator: def_epa_allowed
         denominator: def_epa_plays
+      - name: def_epa_saved
+        type: derived
+        label: Defensive EPA saved per play
+        description: Higher is better (-1 * def_epa_per_play). Use on the Y-axis of efficiency quadrants.
+        expr: "-1 * def_epa_per_play"
+        input_metrics:
+          - name: def_epa_per_play
       - name: pass_epa_allowed_sum
         type: simple
         agg: sum

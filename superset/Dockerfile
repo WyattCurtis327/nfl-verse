@@ -23,6 +23,7 @@ COPY macros /app/nflverse/macros
 COPY seeds /app/nflverse/seeds
 COPY superset/warehouse.py /app/pythonpath/warehouse.py
 COPY superset/seed_dashboards.py /app/pythonpath/seed_dashboards.py
+COPY superset/duckdb_session.py /app/pythonpath/duckdb_session.py
 COPY superset/superset_config.py /app/pythonpath/superset_config.py
 COPY superset/docker-init.sh /app/docker-init.sh
 

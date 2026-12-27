@@ -6,7 +6,7 @@ Walk-forward output is parquet at `artifacts/walkforward/walkforward_2025.parque
 
 | Page | Where | Grain | Filters |
 | --- | --- | --- | --- | --- |
-| Game roster form | Superset slug `game-roster-form` | `sem_game_roster_form` | season, week, game, inactive |
+| NFL visuals | Superset slug `game-roster-form` | League: `sem_team_game`, `sem_team_week`, `sem_nfelo_rating`. Matchup: `sem_game_roster_form`, `sem_team_game`, `sem_unit_flag`. Players: `sem_player_game`. Plays: `sem_prediction_grade`, `sem_pick` | season on every tab; week, game, and inactive on the matchup tab; week on weekly plays |
 | Admin | Dashboard tab on `game-roster-form` | refresh page at `:8000` | source, rebuild, predict, grade |
 
 The React routes below are retired. Superset is the dashboard.

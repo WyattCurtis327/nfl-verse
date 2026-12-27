@@ -28,7 +28,9 @@ models:
     description: Completed games with final scores.
     columns: *meta_columns
   - name: sem_team_game
-    description: Team-game facts. Filter game_type = REG for regular season. Recompute rates as SUM/SUM.
+    description: >
+      Team-game facts. Filter game_type = REG for regular season. Recompute rates as SUM/SUM.
+      game_label matches the roster form (away at home) so the game filter can select both teams.
     columns: *meta_columns
   - name: sem_player_game
     description: >
@@ -66,7 +68,8 @@ models:
     description: Ensemble picks at or above the confidence threshold.
     columns: *meta_columns
   - name: sem_unit_flag
-    description: Team/unit matchup flags.
+    description: >
+      Team/unit matchup flags. game_label matches the roster form (away at home).
     columns: *meta_columns
   - name: sem_game_roster_form
     description: >

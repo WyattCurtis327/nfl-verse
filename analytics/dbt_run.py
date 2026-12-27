@@ -143,7 +143,10 @@ def run_dbt(
         _drop_stale_relations(db_path)
     env = os.environ.copy()
     env["DBT_PROFILES_DIR"] = str(ROOT)
+    # Host profile reads NFLVERSE_DUCKDB_PATH. Container profile reads
+    # SUPERSET_DUCKDB. Set both so `db_path` is the file dbt opens.
     env["NFLVERSE_DUCKDB_PATH"] = str(db_path)
+    env["SUPERSET_DUCKDB"] = str(db_path)
     vars_payload = dbt_vars(data_dir)
     if extra_vars:
         vars_payload.update(extra_vars)
@@ -166,6 +169,23 @@ def run_dbt(
     if command != "parse":
         cmd.extend(["--select", select])
     subprocess.run(cmd, check=True, env=env, cwd=str(ROOT), text=True)
+
+
+def publish_built_database(build_path: Path, live_path: Path) -> None:
+    """Replace the live DuckDB file with a finished build.
+
+    dbt holds a write lock for the whole build. Building straight into the
+    file Superset has open makes chart queries fail with
+    "Conflicting lock is held in PID 0" because the builder is in another
+    container. Publish only after the build connection is closed.
+    """
+    build_path = Path(build_path)
+    live_path = Path(live_path)
+    wal = Path(str(build_path) + ".wal")
+    if wal.exists():
+        raise RuntimeError(f"warehouse build left a write-ahead log at {wal}")
+    live_path.parent.mkdir(parents=True, exist_ok=True)
+    os.replace(build_path, live_path)
 
 
 def setup_warehouse(

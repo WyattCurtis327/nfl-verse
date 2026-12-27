@@ -96,6 +96,13 @@ TEAM_GAME_METRICS: tuple[DatasetMetric, ...] = (
         d3format="+.3f",
     ),
     _metric(
+        "def_epa_saved",
+        "-1.0 * SUM(epa_allowed) / NULLIF(SUM(def_epa_plays), 0)",
+        "Defensive EPA saved per play",
+        description="Higher is better (-1 * def_epa_per_play). Use on the Y-axis of efficiency quadrants.",
+        d3format="+.3f",
+    ),
+    _metric(
         "pass_epa_allowed",
         "SUM(pass_epa_allowed_sum) / NULLIF(SUM(def_pass_plays), 0)",
         "Pass EPA allowed",

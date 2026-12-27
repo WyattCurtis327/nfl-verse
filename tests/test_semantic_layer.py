@@ -253,6 +253,14 @@ def test_semantic_player_game_exposes_current_and_game_team(tmp_path: Path) -> N
             """
         ).fetchone()[0]
         assert abs(off - 0.25) < 1e-9
+        label = con.execute(
+            """
+            SELECT game_label
+            FROM sem_team_game
+            WHERE game_id = '2025_01_SF_SEA' AND team = 'SEA'
+            """
+        ).fetchone()[0]
+        assert label == "SF at SEA"
     finally:
         con.close()
 
@@ -263,6 +271,7 @@ def test_dataset_metrics_match_metricflow_ratio_names() -> None:
     team = {item["metric_name"]: item["expression"] for item in DATASET_METRICS["sem_team_game"]}
     assert "SUM(epa) / NULLIF(SUM(off_epa_plays), 0)" == team["off_epa_per_play"]
     assert "SUM(epa_allowed) / NULLIF(SUM(def_epa_plays), 0)" == team["def_epa_per_play"]
+    assert "-1.0 * SUM(epa_allowed) / NULLIF(SUM(def_epa_plays), 0)" == team["def_epa_saved"]
     player = metric_names("sem_player_game")
     assert "epa_per_dropback" in player
     assert "tackles" in player
