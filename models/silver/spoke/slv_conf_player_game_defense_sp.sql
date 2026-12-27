@@ -47,7 +47,7 @@ left join (
         season,
         any_value(full_name) as full_name,
         any_value(position) as position
-    from {{ ref('slv_nflverse_rosters') }}
+    from {{ ref('brz_nflverse_rosters') }}
     group by gsis_id, season
 ) r on r.gsis_id = c.player_id and r.season = c.season
 {% endif %}

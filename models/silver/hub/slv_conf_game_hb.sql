@@ -9,7 +9,7 @@ select
         make_date(cast(s.season as integer), 9, 1)
             + (cast(s.week as integer) - 1) * interval '7 days'
     ) as metric_date
-from {{ ref('slv_nflverse_schedules') }} s
+from {{ ref('brz_nflverse_schedules') }} s
 left join {{ ref('slv_conf_team_xref_hb') }} home_x
     on home_x.source_team = s.home_team
 left join {{ ref('slv_conf_team_xref_hb') }} away_x

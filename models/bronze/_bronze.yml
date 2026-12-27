@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: slv_nflverse_pbp
+  - name: brz_nflverse_pbp
     description: Play-by-play landed from nflverse parquet, every column kept.
     columns:
       - name: game_id
@@ -14,7 +14,7 @@ models:
         description: Timestamp of this dbt run. Incremental jobs can filter on this date.
         tests:
           - not_null
-  - name: slv_nflverse_schedules
+  - name: brz_nflverse_schedules
     description: Games, scores, and venues landed from nflverse parquet.
     columns:
       - name: game_id
@@ -29,7 +29,7 @@ models:
         description: Timestamp of this dbt run. Incremental jobs can filter on this date.
         tests:
           - not_null
-  - name: slv_nflverse_rosters
+  - name: brz_nflverse_rosters
     description: Season roster snapshots landed from nflverse parquet.
     columns:
       - name: gsis_id
@@ -42,7 +42,7 @@ models:
         description: Timestamp of this dbt run. Incremental jobs can filter on this date.
         tests:
           - not_null
-  - name: slv_nflverse_closing_lines
+  - name: brz_nflverse_closing_lines
     description: Historical spread, total, and moneyline landed from nflverse.
     columns:
       - name: meta_source_system_code
@@ -53,7 +53,7 @@ models:
         description: Timestamp of this dbt run. Incremental jobs can filter on this date.
         tests:
           - not_null
-  - name: slv_odds_api_live_odds
+  - name: brz_odds_api_live_odds
     description: Current lines, one row per game and book.
     columns:
       - name: meta_source_system_code
@@ -64,7 +64,7 @@ models:
         description: Timestamp of this dbt run. Incremental jobs can filter on this date.
         tests:
           - not_null
-  - name: slv_odds_api_live_lines
+  - name: brz_odds_api_live_lines
     description: Long-format spreads, totals, and moneylines.
     columns:
       - name: meta_source_system_code
@@ -75,7 +75,7 @@ models:
         description: Timestamp of this dbt run. Incremental jobs can filter on this date.
         tests:
           - not_null
-  - name: slv_nfelo_ratings
+  - name: brz_nfelo_ratings
     description: nfelo team power ratings.
     columns:
       - name: meta_source_system_code
@@ -86,7 +86,7 @@ models:
         description: Timestamp of this dbt run. Incremental jobs can filter on this date.
         tests:
           - not_null
-  - name: slv_nfelo_games
+  - name: brz_nfelo_games
     description: nfelo per-game lines.
     columns:
       - name: meta_source_system_code
@@ -97,7 +97,7 @@ models:
         description: Timestamp of this dbt run. Incremental jobs can filter on this date.
         tests:
           - not_null
-  - name: slv_model_game_predictions
+  - name: brz_model_game_predictions
     description: Live pick rows from weekly.predict.
     columns:
       - name: meta_source_system_code
@@ -108,7 +108,7 @@ models:
         description: Timestamp of this dbt run. Incremental jobs can filter on this date.
         tests:
           - not_null
-  - name: slv_model_prediction_grades
+  - name: brz_model_prediction_grades
     description: ATS and total grades from weekly.grade.
     columns:
       - name: meta_source_system_code

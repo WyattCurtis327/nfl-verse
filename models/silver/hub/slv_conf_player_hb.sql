@@ -5,6 +5,6 @@ select
     any_value(full_name) as full_name,
     any_value(position) as position,
     {{ sudm_meta_agg() }}
-from {{ ref('slv_nflverse_rosters') }}
+from {{ ref('brz_nflverse_rosters') }}
 where gsis_id is not null
 group by gsis_id

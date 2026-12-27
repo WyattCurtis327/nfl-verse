@@ -23,7 +23,7 @@ def test_gold_play_and_game_counts_match_bronze(tmp_path: Path) -> None:
             """
             SELECT
                 (SELECT COUNT(*) FROM gold.fact_play) AS gold_plays,
-                (SELECT COUNT(*) FROM bronze.slv_nflverse_pbp) AS bronze_plays
+                (SELECT COUNT(*) FROM bronze.brz_nflverse_pbp) AS bronze_plays
             """
         ).fetchone()
         assert plays[0] == plays[1]
@@ -33,7 +33,7 @@ def test_gold_play_and_game_counts_match_bronze(tmp_path: Path) -> None:
             """
             SELECT
                 (SELECT COUNT(*) FROM gold.dim_game) AS gold_games,
-                (SELECT COUNT(*) FROM bronze.slv_nflverse_schedules) AS bronze_games
+                (SELECT COUNT(*) FROM bronze.brz_nflverse_schedules) AS bronze_games
             """
         ).fetchone()
         assert games[0] == games[1]

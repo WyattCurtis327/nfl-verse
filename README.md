@@ -32,7 +32,7 @@ flowchart TB
  end
 
  subgraph warehouse["data/warehouse/nflverse.duckdb"]
- bronze["Bronze<br/>schema bronze<br/>slv_*"]
+ bronze["Bronze<br/>schema bronze<br/>brz_*"]
  hubs["Hubs<br/>schema silver<br/>slv_conf_*_hb<br/>team xref: legacy codes → team_key"]
  spokes["Spokes<br/>schema silver<br/>slv_*_sp"]
  gold["Gold<br/>schema gold<br/>dim_ / fact_<br/>row metadata"]
@@ -66,7 +66,7 @@ flowchart TB
 
 | Layer | May read |
 |---|---|
-| Bronze (`slv_*`) | sources and seeds only |
+| Bronze (`brz_*`) | sources and seeds only |
 | Hubs (`*_hb`) | `bronze`, `silver`, seeds |
 | Spokes (`*_sp`) | `bronze`, `silver` |
 | Gold (`dim_`, `fact_`) | `silver` only |
@@ -233,7 +233,7 @@ Models: `monte_carlo`, `poisson`, `elo`, `epa_margin`, `line_relative`, `shrinka
 
 ## DuckDB Gold tables
 
-Warehouse SQL lives in the dbt project at the repo root (`dbt_project.yml`). Layers follow the same hub-and-spoke strategy: Bronze (`slv_*`), Silver hubs (`*_hb`) and spokes (`*_sp`), then Gold (`dim_` / `fact_`), then semantic views (`sem_*`). `python -m weekly.setup_duckdb` runs `dbt build` against `data/warehouse/nflverse.duckdb`. The API and prediction models read Gold. Superset reads the `semantic` schema only. MetricFlow metrics sit on Gold facts; query them with `mf query` after a build. Superset dataset metrics use the same names and SUM/SUM formulas.
+Warehouse SQL lives in the dbt project at the repo root (`dbt_project.yml`). Layers follow the same hub-and-spoke strategy: Bronze (`brz_*`), Silver hubs (`*_hb`) and spokes (`*_sp`), then Gold (`dim_` / `fact_`), then semantic views (`sem_*`). `python -m weekly.setup_duckdb` runs `dbt build` against `data/warehouse/nflverse.duckdb`. The API and prediction models read Gold. Superset reads the `semantic` schema only. MetricFlow metrics sit on Gold facts; query them with `mf query` after a build. Superset dataset metrics use the same names and SUM/SUM formulas.
 
 Connect with `duckdb.connect(r"data/warehouse/nflverse.duckdb")` then `SET search_path = 'semantic,gold,silver,bronze,main'`.
 

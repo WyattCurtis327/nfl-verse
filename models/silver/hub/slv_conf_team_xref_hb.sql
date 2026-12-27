@@ -4,37 +4,37 @@ with observed as (
         max(meta_load_ts) as meta_load_ts
     from (
         {% if var('has_schedules', false) %}
-        select home_team as source_team, meta_load_ts from {{ ref('slv_nflverse_schedules') }}
+        select home_team as source_team, meta_load_ts from {{ ref('brz_nflverse_schedules') }}
         union all
-        select away_team as source_team, meta_load_ts from {{ ref('slv_nflverse_schedules') }}
+        select away_team as source_team, meta_load_ts from {{ ref('brz_nflverse_schedules') }}
         {% else %}
         select cast(null as varchar) as source_team, cast(null as timestamp) as meta_load_ts where false
         {% endif %}
         {% if var('has_pbp', false) %}
         union all
-        select posteam as source_team, meta_load_ts from {{ ref('slv_nflverse_pbp') }}
+        select posteam as source_team, meta_load_ts from {{ ref('brz_nflverse_pbp') }}
         union all
-        select defteam as source_team, meta_load_ts from {{ ref('slv_nflverse_pbp') }}
+        select defteam as source_team, meta_load_ts from {{ ref('brz_nflverse_pbp') }}
         {% endif %}
         {% if var('has_rosters', false) %}
         union all
-        select team as source_team, meta_load_ts from {{ ref('slv_nflverse_rosters') }}
+        select team as source_team, meta_load_ts from {{ ref('brz_nflverse_rosters') }}
         {% endif %}
         {% if var('has_nfelo_ratings', false) %}
         union all
-        select team as source_team, meta_load_ts from {{ ref('slv_nfelo_ratings') }}
+        select team as source_team, meta_load_ts from {{ ref('brz_nfelo_ratings') }}
         {% endif %}
         {% if var('has_live_odds', false) %}
         union all
-        select home_team as source_team, meta_load_ts from {{ ref('slv_odds_api_live_odds') }}
+        select home_team as source_team, meta_load_ts from {{ ref('brz_odds_api_live_odds') }}
         union all
-        select away_team as source_team, meta_load_ts from {{ ref('slv_odds_api_live_odds') }}
+        select away_team as source_team, meta_load_ts from {{ ref('brz_odds_api_live_odds') }}
         {% endif %}
         {% if var('has_closing_lines', false) %}
         union all
-        select home_team as source_team, meta_load_ts from {{ ref('slv_nflverse_closing_lines') }}
+        select home_team as source_team, meta_load_ts from {{ ref('brz_nflverse_closing_lines') }}
         union all
-        select away_team as source_team, meta_load_ts from {{ ref('slv_nflverse_closing_lines') }}
+        select away_team as source_team, meta_load_ts from {{ ref('brz_nflverse_closing_lines') }}
         {% endif %}
     ) src
     where nullif(trim(source_team), '') is not null

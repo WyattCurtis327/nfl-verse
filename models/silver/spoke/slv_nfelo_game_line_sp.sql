@@ -1,4 +1,4 @@
 {{ config(enabled=var('has_nfelo_games', false)) }}
 
 select src.*
-from {{ ref('slv_nfelo_games') }} as src
+from {{ ref('brz_nfelo_games') }} as src

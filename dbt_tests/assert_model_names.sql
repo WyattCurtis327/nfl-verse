@@ -7,7 +7,7 @@
         {% set layer = folders[0] if folders else none %}
         {% set name = node.name %}
         {% if layer == 'bronze' %}
-            {% if not name.startswith('slv_') or name.endswith('_hb') or name.endswith('_sp') %}
+            {% if not name.startswith('brz_') or name.endswith('_hb') or name.endswith('_sp') %}
                 {% set ns.violations = ns.violations + [name ~ ' bronze name'] %}
             {% endif %}
         {% elif layer == 'silver' %}

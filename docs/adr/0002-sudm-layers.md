@@ -19,7 +19,7 @@ Layers keep the SUDM hub-and-spoke strategy. Folders and schemas use Bronze then
 | Layer | Folder | Schema | Naming | May read |
 |---|---|---|---|---|
 | Landing | parquet under `data/landing/` (sources) | n/a | file names | n/a |
-| Bronze | `models/bronze/` | `bronze` | `slv_<source>_<table>` | sources and seeds only |
+| Bronze | `models/bronze/` | `bronze` | `brz_<source>_<table>` | sources and seeds only |
 | Hubs | `models/silver/hub/` | `silver` | `slv_conf_<name>_hb` | `bronze`, `silver`, seeds |
 | Spokes | `models/silver/spoke/` | `silver` | `slv[_conf]_<name>_sp` | `bronze`, `silver` |
 | Gold | `models/gold/` | `gold` | `dim_`, `fact_` | `silver` only |
@@ -46,9 +46,9 @@ The EPA prediction model used to average every play and fill missing EPA with 0.
 
 | Previous | SUDM object |
 |---|---|
-| `pbp` | `slv_nflverse_pbp` → `slv_nflverse_play_sp` → `fact_play` |
-| `schedules` | `slv_nflverse_schedules` → `slv_conf_game_hb` → `dim_game` |
-| `rosters` | `slv_nflverse_rosters` → `slv_conf_player_hb` → `dim_player`; season snapshots → `dim_player_season` |
+| `pbp` | `brz_nflverse_pbp` → `slv_nflverse_play_sp` → `fact_play` |
+| `schedules` | `brz_nflverse_schedules` → `slv_conf_game_hb` → `dim_game` |
+| `rosters` | `brz_nflverse_rosters` → `slv_conf_player_hb` → `dim_player`; season snapshots → `dim_player_season` |
 | `team_offense` / `team_defense` / `team_score` | conformed team-game spokes → `fact_team_game` |
 | `player_offense` / `player_defense` | conformed player-game spokes → `fact_player_game` |
 | `explore_points` / `explore_net` | `fact_team_game` |

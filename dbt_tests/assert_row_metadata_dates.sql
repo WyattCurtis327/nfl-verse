@@ -5,7 +5,7 @@ with relations as (
     from information_schema.tables
     where table_schema in ('bronze', 'silver', 'gold', 'semantic')
       and (
-            (table_schema = 'bronze' and table_name like 'slv_%')
+            (table_schema = 'bronze' and table_name like 'brz_%')
          or (table_schema = 'silver' and (table_name like '%_hb' or table_name like '%_sp'))
          or (table_schema = 'gold' and (table_name like 'dim_%' or table_name like 'fact_%'))
          or (table_schema = 'semantic' and table_name like 'sem_%')
